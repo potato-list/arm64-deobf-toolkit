@@ -1,0 +1,70 @@
+{
+  "pid": 44888,
+  "version": "1.0.0",
+  "state": "stopping",
+  "stopping": true,
+  "valid_tickets": 61,
+  "pool_target": 64,
+  "pool_min": 4,
+  "concurrency": 16,
+  "verify": true,
+  "storefront_mix": {
+    "HK": 1.0
+  },
+  "minted": 44,
+  "failed": 16,
+  "rejected_by_verify": 14,
+  "high_risk": 0,
+  "purged": 45,
+  "evicted_by_crawler": 2,
+  "no_proxy": 0,
+  "avg_mint_seconds": 14.937,
+  "total_mint_seconds": 866.351,
+  "last_top_up_seconds": 39.638,
+  "uptime_seconds": 270.6,
+  "started_at": 1792835518.597,
+  "ticket_dir": "/home/ubuntu/Project/PythonProject/iphone-duo-stock/.cookie_pool/active",
+  "heartbeat_file": "/home/ubuntu/Project/PythonProject/iphone-duo-stock/.cookie_pool/minter.heartbeat",
+  "minted_by_storefront": {
+    "HK": 44
+  },
+  "minted_by_device": {
+    "iphone16pro_ios187": 14,
+    "iphone13_ios18_0": 11,
+    "mac_safari184": 12,
+    "iphone15_ios175": 7
+  },
+  "proxy": {
+    "enabled": true,
+    "provider": "juliang",
+    "ip_ttl": 40.0,
+    "ip_ttl_providers": [
+      "juliang"
+    ],
+    "available": 24,
+    "queued": 24,
+    "by_provider": {
+      "juliang": 24
+    },
+    "avg_age": 34.0,
+    "oldest_age": 34.0,
+    "inflight": 0,
+    "cooling": 6,
+    "max_inflight_per_ip": 2,
+    "stats": {
+      "fetched": 647,
+      "validated": 450,
+      "rejected": 197,
+      "acquired": 74,
+      "acquire_timeout": 0,
+      "cooldown_541": 0,
+      "cooldown_err": 30,
+      "cooldown_transient": 0,
+      "flaky_evicted": 0,
+      "refills": 13,
+      "ttl_evicted": 285,
+      "dead_instant": 0
+    }
+  },
+  "ts": 1792835814.077145
+}

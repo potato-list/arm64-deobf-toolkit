@@ -1,0 +1,16 @@
+cov main ibc       0x30061EE0 -> OK len=5144
+cov main mo        0x3006A3C0 -> OK len=42456
+cov M1 table       0x3006A4E0 -> OK len=42456
+cov frame base     0x107CC550 -> OK len=32768
+op22 insns=16 missing_table=0
+bc insns=1064  frame[0]=3  init pc=0
+halted=False pc=60 insns=500000
+last natives: []
+--- output 3 headers ---
+OUT x-gorgon: '\x10\x01'
+OUT x-helios: '\x10\x01'
+OUT x-ladon: 'Pó='
+
+=== no replay details ===
+
+=== all native calls ===

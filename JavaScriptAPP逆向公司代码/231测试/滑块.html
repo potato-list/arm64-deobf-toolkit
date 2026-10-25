@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>滑块拖拽轨迹记录</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#3B82F6',
+            secondary: '#10B981',
+            neutral: '#64748B',
+          },
+          fontFamily: {
+            inter: ['Inter', 'sans-serif'],
+          },
+        },
+      }
+    }
+  </script>
+  
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .slider-track {
+        @apply h-3 bg-gray-200 rounded-full relative cursor-pointer;
+      }
+      .slider-thumb {
+        @apply w-8 h-8 bg-primary rounded-full absolute top-1/2 -translate-y-1/2 shadow-md cursor-grab active:cursor-grabbing transition-all duration-150 hover:bg-primary/80 hover:scale-110;
+      }
+      .info-card {
+        @apply bg-white rounded-lg shadow-md p-6 transition-all duration-300 hover:shadow-lg;
+      }
+    }
+  </style>
+</head>
+<body class="bg-gray-50 font-inter min-h-screen p-8 md:p-16">
+  <div class="max-w-4xl mx-auto">
+    <header class="mb-12 text-center">
+      <h1 class="text-[clamp(1.8rem,4vw,2.5rem)] font-bold text-gray-800 mb-3">滑块拖拽轨迹记录</h1>
+      <p class="text-neutral text-lg">拖动下方滑块，控制台将记录其运动轨迹（按F12打开开发者工具查看）</p>
+    </header>
+    
+    <div class="info-card mb-8">
+      <div class="mb-4">
+        <h2 class="text-xl font-semibold text-gray-700 mb-2 flex items-center">
+          <i class="fa fa-info-circle text-primary mr-2"></i>操作说明
+        </h2>
+        <ul class="list-disc pl-5 text-gray-600 space-y-1">
+          <li>按住滑块并拖动来移动它</li>
+          <li>控制台会记录每次移动的位置坐标(x, y)</li>
+          <li>轨迹信息包含时间戳，便于分析拖动速度</li>
+        </ul>
+      </div>
+      
+      <!-- 滑块容器 -->
+      <div class="mt-8 mb-6">
+        <div id="sliderContainer" class="slider-track">
+          <div id="slider" class="slider-thumb" style="left: 0%"></div>
+        </div>
+      </div>
+      
+      <!-- 位置信息显示 -->
+      <div class="mt-4 p-4 bg-gray-50 rounded-lg">
+        <h3 class="font-medium text-gray-700 mb-2">当前位置:</h3>
+        <div class="grid grid-cols-2 gap-4 text-sm">
+          <div>
+            <span class="text-neutral">X坐标:</span>
+            <span id="xPosition" class="font-semibold ml-2">0px</span>
+          </div>
+          <div>
+            <span class="text-neutral">相对位置:</span>
+            <span id="percentPosition" class="font-semibold ml-2">0%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="info-card">
+      <h2 class="text-xl font-semibold text-gray-700 mb-3 flex items-center">
+        <i class="fa fa-lightbulb-o text-primary mr-2"></i>提示
+      </h2>
+      <p class="text-gray-600">
+        请打开浏览器开发者工具（通常按F12或Ctrl+Shift+I）查看控制台输出的轨迹信息。
+        每次拖动滑块时，控制台会记录详细的位置变化数据，包括绝对坐标和相对百分比。
+      </p>
+    </div>
+  </div>
+
+  <script>
+    // 获取DOM元素
+    const slider = document.getElementById('slider');
+    const sliderContainer = document.getElementById('sliderContainer');
+    const xPositionEl = document.getElementById('xPosition');
+    const percentPositionEl = document.getElementById('percentPosition');
+    
+    // 轨迹记录数组
+    let dragTrail = [];
+    
+    // 拖拽状态变量
+    let isDragging = false;
+    
+    // 获取滑块容器的位置和尺寸信息
+    function getContainerInfo() {
+      const rect = sliderContainer.getBoundingClientRect();
+      return {
+        left: rect.left,
+        width: rect.width,
+        right: rect.right
+      };
+    }
+    
+    // 更新滑块位置
+    function updateSliderPosition(clientX) {
+      const container = getContainerInfo();
+      
+      // 计算相对位置，限制在0-100%之间
+      let percent = ((clientX - container.left) / container.width) * 100;
+      percent = Math.max(0, Math.min(100, percent));
+      
+      // 设置滑块位置
+      slider.style.left = `${percent}%`;
+      
+      // 计算实际X坐标
+      const xPos = container.left + (container.width * percent / 100);
+      
+      // 更新显示
+      xPositionEl.textContent = `${Math.round(xPos)}px`;
+      percentPositionEl.textContent = `${Math.round(percent)}%`;
+      
+      // 记录轨迹信息
+      const trailPoint = {
+        x: Math.round(xPos),
+        y: Math.round(slider.getBoundingClientRect().top),
+        percent: Math.round(percent),
+        timestamp: new Date().getTime()
+      };
+      
+      dragTrail.push(trailPoint);
+      
+      // 在控制台输出轨迹点
+      console.log('轨迹点:', trailPoint);
+    }
+    
+    // 鼠标按下事件
+    slider.addEventListener('mousedown', (e) => {
+      e.preventDefault();
+      isDragging = true;
+      slider.classList.add('scale-125');
+      
+      // 记录拖拽开始
+      console.log('--- 拖拽开始 ---');
+      dragTrail = []; // 重置轨迹数组
+      
+      updateSliderPosition(e.clientX);
+    });
+    
+    // 鼠标移动事件
+    document.addEventListener('mousemove', (e) => {
+      if (isDragging) {
+        updateSliderPosition(e.clientX);
+      }
+    });
+    
+    // 鼠标释放事件
+    document.addEventListener('mouseup', () => {
+      if (isDragging) {
+        isDragging = false;
+        slider.classList.remove('scale-125');
+        
+        // 记录拖拽结束
+        console.log('--- 拖拽结束 ---');
+        console.log('完整轨迹:', dragTrail);
+        console.log('轨迹点数量:', dragTrail.length);
+      }
+    });
+    
+    // 触摸设备支持
+    slider.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      isDragging = true;
+      slider.classList.add('scale-125');
+      
+      console.log('--- 拖拽开始 ---');
+      dragTrail = [];
+      
+      const touch = e.touches[0];
+      updateSliderPosition(touch.clientX);
+    });
+    
+    document.addEventListener('touchmove', (e) => {
+      if (isDragging) {
+        e.preventDefault();
+        const touch = e.touches[0];
+        updateSliderPosition(touch.clientX);
+      }
+    });
+    
+    document.addEventListener('touchend', () => {
+      if (isDragging) {
+        isDragging = false;
+        slider.classList.remove('scale-125');
+        
+        console.log('--- 拖拽结束 ---');
+        console.log('完整轨迹:', dragTrail);
+        console.log('轨迹点数量:', dragTrail.length);
+      }
+    });
+  </script>
+</body>
+</html>

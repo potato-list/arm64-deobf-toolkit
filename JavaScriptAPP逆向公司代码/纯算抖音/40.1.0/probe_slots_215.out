@@ -1,0 +1,7 @@
+﻿[BEFORE pc=213 op125] pc=213 insns=60 slotsNZ={1: '0x107ded60', 3: '0xd1', 4: '0x107ded60', 5: '0x3001dae0', 6: '0x46ac78', 7: '0x13', 8: '0x107dee38', 9: '0x14', 10: '0x30043b00', 11: '0x30043af0', 12: '0x30043ae0', 20: '0x46ac78', 21: '0x46a578', 23: '0x135'}
+  sec64_a[20]=0x46AC78 -> 读 heap[0x46AC78+0x10]=heap[0x46AC88]
+  heap[0x46AC88] = 0x0
+[BEFORE pc=215 op99 cmp] pc=215 insns=62 slotsNZ={1: '0x107ded60', 3: '0xd1', 4: '0x107ded60', 5: '0x3001dae0', 6: '0x46ac78', 7: '0x13', 8: '0x107dee38', 9: '0x14', 10: '0x30043b00', 11: '0x30043af0', 12: '0x30043ae0', 21: '0x46a578', 23: '0x135'}
+  sec64_a[20]=0x0  sec64_a[0]=0x0  equal=True
+  hiword=269 -> if eq: pc += 269 -> pc=485
+=== STOP insns=62 pc=485 ===

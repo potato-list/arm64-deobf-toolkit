@@ -1,0 +1,19 @@
+﻿python : [32m2026-09-06 15:59:14.465[0m | [34m[1mDEBUG   [0m | [36m1[0m:[36mcall_7god_sign[0m:[36m220[0m - 
+[34m[1m【算法签名成功 - query_account】: ['x-argus', 'x-bd-kmsv', 'x-gorgon', 'x-helios', 'x-khronos', 'x-ladon', 'x-medusa', 
+'x-neptune', 'x-perseus', 'x-ss-dp', 'x-ss-req-ticket', 'x-ss-stub', 'x-tt-dt', 'x-tt-request-tag', 'x-tt-ttnet-origin-
+host', 'x-vc-bdturing-sdk-version'][0m
+At line:15 char:3001
++ ... ripgrep\bin'; python -u test_1py_direct.py > test_1py_direct.log 2>&1
++                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([32m2026-09-06...k-version'][0m:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+[*] 调用 1.py 生产 query_account (直连, 无代理)...
+668583F4CA5A27410FCA74052E4682DE
+[jni] STUB idx=10 -> 0
+[jni] STUB idx=17 -> 0
+[jni] CALL ?.?? -> null
+[emu] timedwait runaway cut x100001 (lr=0x3A6D1C) -> force thread exit
+[xperseus] 引擎返回: x-argus, x-gorgon, x-helios, x-khronos, x-ladon, x-medusa, x-neptune, x-perseus
+eaeeexCutW6kDQbRdc35EcZXJ62T+fjBb7V0fH5eRXW00XVSt6J6+b49lPz1lEkDntKuW/hpuaoxpPWVo5yLS535DukQvsTlZmUfybHFihEe2puEfLNzd6jUCgXFCQvoZTewOcSiWxGRAhG9hgJ+JssCglmImQHUUmGF0eYgnlIhf+vXwOcJMK7cT0kubvGnLy+GETaVQzVQ15MrjeQ9TMvYF2B5e3zNdM10n6LyNpSstgTt+alKo86ezo1Wfz1LgCFahYn+JnxtGb1o6Ul6akzolge2RsvzP4YSUoKH0ztHAfVVRScjjIj4XQr43a5Uj+1HrIMuIBdHIXdqY5u/m6Y6aiLt796Pw14KU/Pkg06ccMHEJN6ezCVZjLhCtHclsjLoPV8UDPvR1gyigiD71YGSX+QxC4HI3JWhkjUszSBwSJsC0jL1VuPLuynMzPDuNO+F6rnZrgbQTRMh6Bzkk4Va0Yrw/JALdqplKyE82tKLlPCVzHEELw6NAZH4u4L/RyqoBQ9o8h+n3Dlqp52wmZP+dAi3/Arq8ncsMOer61cJ5H4YvTMT8E9zStxQlgX6pvFM3XcsNYIVJyv+cUSypc2WjTcutMKoYj0N+Po0owQSbMfiuwraRhydfqsW4RPjPgtyAgaSao91nlHdBQ+1eSesDiIHQgWrvSSeCd8Oj7q9m4kCCx1sXIYKMZzX4gw8T4DBvGKoO7/SP4d29HWFfCV5WNUq24OHZxXfwatYbBv4MsyGpXiecrDU6JtYvOe8fQcv3sMfRdhDY/g3NZY8hxJTHKCwF6quDTZixnaKnDIXV0/bs24Fe9YJegKdZ0l1qs==
+[=] 1.py 直连结果: {'data': {'captcha': '', 'desc_url': '', 'description': '系统繁忙，请稍后再试', 'error_code': 7}, 'message': 'error'}

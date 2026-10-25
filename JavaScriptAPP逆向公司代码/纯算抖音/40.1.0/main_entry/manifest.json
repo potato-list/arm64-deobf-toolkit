@@ -1,0 +1,183 @@
+{
+ "regions": [
+  {
+   "begin": "0x0",
+   "orig_begin": "0x0",
+   "end": "0x3C0000",
+   "orig_end": "0x3C6FFF",
+   "perms": 7,
+   "raw_size": 3932160,
+   "comp_size": 1337178,
+   "file": "mem_00.zlib"
+  },
+  {
+   "begin": "0x3c0000",
+   "orig_begin": "0x3c0000",
+   "end": "0x3c7000",
+   "orig_end": "0x3c7000",
+   "perms": 7,
+   "raw_size": 28672,
+   "comp_size": 11311,
+   "file": "mem_gap.zlib"
+  },
+  {
+   "begin": "0x3CA000",
+   "orig_begin": "0x3CA000",
+   "end": "0x3EA000",
+   "orig_end": "0x3EEFFF",
+   "perms": 7,
+   "raw_size": 131072,
+   "comp_size": 18945,
+   "file": "mem_01.zlib"
+  },
+  {
+   "begin": "0x3ea000",
+   "orig_begin": "0x3ea000",
+   "end": "0x3f2000",
+   "orig_end": "0x3f2000",
+   "perms": 7,
+   "raw_size": 32768,
+   "comp_size": 3316,
+   "file": "mem_gap2.zlib"
+  },
+  {
+   "begin": "0x3F2000",
+   "orig_begin": "0x3F2000",
+   "end": "0x462000",
+   "orig_end": "0x46DFFF",
+   "perms": 7,
+   "raw_size": 458752,
+   "comp_size": 227540,
+   "file": "mem_02.zlib"
+  },
+  {
+   "begin": "0x462000",
+   "orig_begin": "0x462000",
+   "end": "0x46e000",
+   "orig_end": "0x46e000",
+   "perms": 7,
+   "raw_size": 49152,
+   "comp_size": 803,
+   "file": "mem_gap3.zlib"
+  },
+  {
+   "begin": "0x107C0000",
+   "orig_begin": "0x10000000",
+   "end": "0x107E0000",
+   "orig_end": "0x107FFFFF",
+   "perms": 7,
+   "raw_size": 131072,
+   "comp_size": 8267,
+   "file": "mem_03.zlib"
+  },
+  {
+   "begin": "0x20000000",
+   "orig_begin": "0x20000000",
+   "end": "0x20010000",
+   "orig_end": "0x2000FFFF",
+   "perms": 7,
+   "raw_size": 65536,
+   "comp_size": 106,
+   "file": "mem_04.zlib"
+  },
+  {
+   "begin": "0x30000000",
+   "orig_begin": "0x30000000",
+   "end": "0x30070000",
+   "orig_end": "0x3FFFFFFF",
+   "perms": 7,
+   "raw_size": 458752,
+   "comp_size": 126686,
+   "file": "mem_05.zlib"
+  },
+  {
+   "begin": "0x40000000",
+   "orig_begin": "0x40000000",
+   "end": "0x40030000",
+   "orig_end": "0x40FFFFFF",
+   "perms": 7,
+   "raw_size": 196608,
+   "comp_size": 1811,
+   "file": "mem_06.zlib"
+  },
+  {
+   "begin": "0x50000000",
+   "orig_begin": "0x50000000",
+   "end": "0x50010000",
+   "orig_end": "0x500FFFFF",
+   "perms": 7,
+   "raw_size": 65536,
+   "comp_size": 516,
+   "file": "mem_07.zlib"
+  },
+  {
+   "begin": "0x70000000",
+   "orig_begin": "0x70000000",
+   "end": "0x70010000",
+   "orig_end": "0x7000FFFF",
+   "perms": 7,
+   "raw_size": 65536,
+   "comp_size": 84,
+   "file": "mem_08.zlib"
+  },
+  {
+   "begin": "0x71000000",
+   "orig_begin": "0x71000000",
+   "end": "0x71010000",
+   "orig_end": "0x710FFFFF",
+   "perms": 7,
+   "raw_size": 65536,
+   "comp_size": 95,
+   "file": "mem_09.zlib"
+  },
+  {
+   "begin": "0x72000000",
+   "orig_begin": "0x72000000",
+   "end": "0x72010000",
+   "orig_end": "0x7200FFFF",
+   "perms": 7,
+   "raw_size": 65536,
+   "comp_size": 84,
+   "file": "mem_10.zlib"
+  }
+ ],
+ "entry_regs": {
+  "x0": "0x3006A3C8",
+  "x1": "0x107D91D0",
+  "x2": "0x171",
+  "x3": "0x300439FC",
+  "x4": "0x30059E80",
+  "x5": "0x3E6518",
+  "x6": "0x3005ABC0",
+  "x7": "0x3005DC20",
+  "x8": "0x107D9148",
+  "x9": "0x107D9200",
+  "x10": "0x0",
+  "x11": "0x1",
+  "x12": "0xD17",
+  "x13": "0x4A0",
+  "x14": "0x30051B88",
+  "x15": "0x30043B7C",
+  "x16": "0x3EE360",
+  "x17": "0x70000038",
+  "x18": "0x0",
+  "x19": "0x107D91D0",
+  "x20": "0x3006A3C0",
+  "x21": "0x46B668",
+  "x22": "0x30020EC0",
+  "x23": "0x107DFBC0",
+  "x24": "0x46A5A0",
+  "x25": "0x107D91D0",
+  "x26": "0x20000000",
+  "x27": "0x5E60C77C",
+  "x28": "0x60ECBA8A",
+  "x29": "0x107D9170",
+  "x30": "0x2E6778",
+  "x31": "0x107D9140",
+  "x32": "0x2E7FE8"
+ },
+ "holder_x0": "0x3006A3C8",
+ "frame_x1": "0x107D91D0",
+ "bc_base": "0x30061EE0",
+ "entry_time_int": 1788355067
+}

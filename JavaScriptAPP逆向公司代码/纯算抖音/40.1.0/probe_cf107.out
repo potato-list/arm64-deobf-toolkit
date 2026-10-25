@@ -1,0 +1,310 @@
+﻿   [run-in] d=0 entry=0x2D1E18
+   [run-in] d=1 entry=0x2E0120
+   [run-in] d=2 entry=0x3AA7B8
+   [run-in] d=3 entry=0x3C6090
+   [run-in] d=3 entry=0x3C64B0
+   [run-in] d=3 entry=0x3C60A0
+   [run-out] d=2 entry=0x3AA7B8 r=x0=0x1 x30=0x2E015C
+   [run-in] d=2 entry=0x2E2C78
+   [run-in] d=3 entry=0x2C8AE8
+   [run-in] d=4 entry=0x3A6B94
+   [run-in] d=5 entry=0x3C65F0
+   [run-in] d=3 entry=0x2D4B30
+   [run-in] d=4 entry=0x3A2950
+   [run-in] d=5 entry=0x3A2748
+   [run-in] d=6 entry=0x3A2CB8
+   [fakeslot] insn=184 [0x48000C10] <- f00b004800000000 (0x48000BF0)
+   [run-in] d=7 entry=0x2D4BD4
+   [fakeslot] insn=192 [0x48000BF0] <- 48f43d0000000000 (0x3DF448)
+   [run-in] d=6 entry=0x3A2CB8
+   [run-in] d=7 entry=0x2D4BD4
+   [fakeslot] insn=216 [0x48000C20] <- 48f43d0000000000 (0x3DF448)
+   [run-in] d=6 entry=0x3A2CB8
+   [run-in] d=7 entry=0x2D4BD4
+   [run-in] d=6 entry=0x3A2AD8
+   [run-in] d=7 entry=0x3A2E7C
+   [run-in] d=8 entry=0x3A7620
+   [run-in] d=9 entry=0x3C6090
+   [run-in] d=8 entry=0x3A2EC8
+   [run-in] d=9 entry=0x3A3540
+   [run-in] d=10 entry=0x3A35FC
+   [run-in] d=10 entry=0x3A3650
+   [run-in] d=11 entry=0x3A374C
+   [run-in] d=12 entry=0x3A78D4
+   [run-in] d=13 entry=0x3C6160
+   [run-in] d=10 entry=0x3A2CB8
+   [run-in] d=11 entry=0x2D4BD4
+   [run-in] d=10 entry=0x3A36B0
+   [run-in] d=11 entry=0x3A3778
+   [run-in] d=12 entry=0x3A2CB8
+   [run-in] d=13 entry=0x2D4BD4
+   [run-in] d=10 entry=0x3A3718
+   [run-in] d=11 entry=0x3A37D0
+   [run-in] d=12 entry=0x18054C
+   [run-in] d=13 entry=0x2D4BE4
+   [run-in] d=11 entry=0x3A7948
+   [run-in] d=12 entry=0x3C6130
+   [run-in] d=8 entry=0x3A764C
+   [run-in] d=9 entry=0x3C60A0
+   [run-in] d=8 entry=0x3A6C18
+   [run-in] d=9 entry=0x3C6710
+   [run-in] d=6 entry=0x18054C
+   [run-in] d=7 entry=0x2D4BE4
+   [run-in] d=6 entry=0x18054C
+   [run-in] d=7 entry=0x2D4BE4
+   [run-in] d=6 entry=0x18054C
+   [run-in] d=7 entry=0x2D4BE4
+   [run-in] d=5 entry=0x2D4B68
+   [run-in] d=6 entry=0x18054C
+   [run-in] d=7 entry=0x2D4BE4
+   [run-in] d=6 entry=0x2D7468
+   [run-in] d=4 entry=0x17700C
+   [run-in] d=4 entry=0x2976E4
+   [run-in] d=5 entry=0x179E20
+   [run-in] d=5 entry=0x2976C8
+   [run-in] d=5 entry=0x2976D0
+   [run-in] d=5 entry=0x297740
+   [run-in] d=5 entry=0x29776C
+   [run-in] d=6 entry=0x179E20
+   [run-in] d=6 entry=0x2976C8
+   [run-in] d=6 entry=0x2976D8
+   [run-in] d=6 entry=0x297B58
+   [run-in] d=6 entry=0x297B84
+   [run-in] d=4 entry=0x2E39E4
+   [run-in] d=5 entry=0x272F88
+   [run-in] d=6 entry=0x3C60B0
+   [run-in] d=6 entry=0x3C6160
+   [run-in] d=6 entry=0x3C60F0
+   [run-in] d=4 entry=0x2E3A60
+   [run-in] d=5 entry=0x281B38
+   [fnptr-store] insn=1034 [0x48000980] <- 0x281D38
+   [run-in] d=6 entry=0x1816FC
+   [fnptr-store] insn=1078 [0x48000CE0] <- 0x281D38
+   [fnptr-store] insn=1104 [0x480008C0] <- 0x281D38
+   [run-in] d=7 entry=0x18A0B4
+   [run-in] d=8 entry=0x181848
+   [fnptr-store] insn=1812 [0x48000D28] <- 0x281D38
+   [run-in] d=9 entry=0x18A0B4
+   [run-in] d=10 entry=0x188D4C
+   [run-in] d=11 entry=0x181848
+   [fnptr-store] insn=3528 [0x48000D98] <- 0x281C24
+   [run-in] d=12 entry=0x18A0B4
+   [run-in] d=13 entry=0x181848
+   [run-in] d=14 entry=0x18A0B4
+   [fakeslot] insn=4204 [0x48000C20] <- 5c8e090000000000 (0x98E5C)
+   [run-in] d=15 entry=0x188D4C
+   [fakeslot] insn=4317 [0x48000C18] <- e862460000000000 (0x4662E8)
+   [fakeslot] insn=4374 [0x48000C10] <- 508e090000000000 (0x98E50)
+   [fakeslot] insn=4431 [0x48000C08] <- 0000000000000000 (0x0)
+   [run-in] d=16 entry=0x186EC0
+   [run-in] d=17 entry=0x181848
+   [fnptr-store] insn=4570 [0x48000CC8] <- 0x281C24
+   [fnptr-store] insn=4651 [0x48000D70] <- 0x281D38
+   [run-in] d=18 entry=0x18A0B4
+   [run-in] d=19 entry=0x181848
+   [blr-trace] pc=0x1840C0 ldr x8, [sp, #0x28] | x8=0x281D38 x9=0x29C290FB *x8=0xAA0103E0AA0003E2
+   [blr-trace] pc=0x1840C4 stp x30, x5, [sp] | x8=0x48000CC8 x9=0x29C290FB
+   [blr-trace] pc=0x1840C8 ldr x9, [sp, #0x18] | x8=0x48000CC8 x9=0x29C290FB
+   [blr-trace] pc=0x1840CC ldr x8, [x8] | x8=0x48000CC8 x9=0x48000CD0
+   [blr-trace] pc=0x1840D0 ldr x0, [x9] | x8=0x281C24 x9=0x48000CD0 *x8=0xD503201FEB09011F
+   [blr-trace] pc=0x1840D4 blr x8 | x8=0x281C24 x9=0x48000CD0 *x8=0xD503201FEB09011F
+   [run-in] d=20 entry=0x281C24
+   [stub-ret] x29=0x98E50 x30=0x4662E8 sp=0x48000C30 depth=21 cur=0x281C24
+   [run-in] d=20 entry=0x4662E8
+  [CF EXC] InterpError("CF 0x2D1E18 op22/live: unimplemented 'udf #0' @0x4662E8")
+[CF 0x2D1E18 op22/live] ret=None insns=4947
+  last insns:
+   0x183F5C: bic w8, w8, w9
+   0x183F60: mov w9, #0xe263
+   0x183F64: mvn w8, w8
+   0x183F68: movk w9, #0x818, lsl #16
+   0x183F6C: and x8, x8, x9
+   0x183F70: mov x9, #0x6f0
+   0x183F74: movk x9, #0xe2ee, lsl #16
+   0x183F78: mov w22, w10
+   0x183F7C: movk x9, #0x1800, lsl #32
+   0x183F80: ldr x11, [sp, #0x40]
+   0x183F84: movk x9, #1, lsl #48
+   0x183F88: add x8, x8, x9
+   0x183F8C: mov w9, #0x90fb
+   0x183F90: movk w9, #0x29c2, lsl #16
+   0x183F94: cmp x8, x9
+   0x183F98: b.lo #0x183fbc
+   0x183F9C: ldr x8, [x28]
+   0x183FA0: ubfx w24, w22, #0x11, #5
+   0x183FA4: ubfx w27, w22, #0x16, #5
+   0x183FA8: lsr w23, w22, #0x1b
+   0x183FAC: ubfx w20, w22, #0xc, #5
+   0x183FB0: add x8, x8, #4
+   0x183FB4: str x8, [x4, w24, uxtw #3]
+   0x183FB8: b #0x184008
+   0x184008: ldr x8, [x4, w27, sxtw #3]
+   0x18400C: cmp x11, x8
+   0x184010: b.eq #0x1840c0
+   0x1840C0: ldr x8, [sp, #0x28]
+   0x1840C4: stp x30, x5, [sp]
+   0x1840C8: ldr x9, [sp, #0x18]
+   0x1840CC: ldr x8, [x8]
+   0x1840D0: ldr x0, [x9]
+   0x1840D4: blr x8
+   0x281C24: cmp x8, x9
+   0x281C28: nop 
+   0x281C2C: add sp, sp, #0x390
+   0x281C30: ldp x28, x19, [sp, #0x10]
+   0x281C34: ldp x29, x30, [sp], #0x20
+   0x281C38: ret 
+   0x4662E8: udf #0
+  window 4280-4400:
+   #4280 0x18A0C0: str x14, [x28]
+   #4281 0x18A0C4: ubfx x17, x15, #6, #0x1a
+   #4282 0x18A0C8: lsr w14, w15, #6
+   #4283 0x18A0CC: and w1, w17, #0x20
+   #4284 0x18A0D0: and w2, w17, #0x40
+   #4285 0x18A0D4: bfxil w1, w15, #0x10, #5
+   #4286 0x18A0D8: and w3, w17, #0x80
+   #4287 0x18A0DC: orr w1, w1, w2
+   #4288 0x18A0E0: and w2, w17, #0x100
+   #4289 0x18A0E4: orr w1, w1, w3
+   #4290 0x18A0E8: and w17, w17, #0x200
+   #4291 0x18A0EC: orr w1, w1, w2
+   #4292 0x18A0F0: lsl w2, w15, #4
+   #4293 0x18A0F4: orr w17, w1, w17
+   #4294 0x18A0F8: lsr x0, x15, #0x1b
+   #4295 0x18A0FC: bfi w17, w14, #0xa, #1
+   #4296 0x18A100: and w14, w2, #0x800
+   #4297 0x18A104: lsr x3, x15, #0x11
+   #4298 0x18A108: orr w14, w17, w14
+   #4299 0x18A10C: and w17, w2, #0x1000
+   #4300 0x18A110: and x26, x0, #0x10
+   #4301 0x18A114: and x0, x3, #0x10
+   #4302 0x18A118: orr w14, w14, w17
+   #4303 0x18A11C: and w17, w2, #0x2000
+   #4304 0x18A120: ubfx x1, x15, #0xb, #0x15
+   #4305 0x18A124: and w2, w2, #0x4000
+   #4306 0x18A128: bfxil x26, x15, #0x16, #4
+   #4307 0x18A12C: bfxil x0, x15, #0x1b, #4
+   #4308 0x18A130: orr w14, w14, w17
+   #4309 0x18A134: and w15, w1, #0x8000
+   #4310 0x18A138: orr w14, w14, w2
+   #4311 0x18A13C: orr w21, w14, w15
+   #4312 0x18A140: ldr x17, [x4, x26, lsl #3]
+   #4313 0x18A144: ldr x14, [x4, x0, lsl #3]
+   #4314 0x18A148: sxth x15, w21
+   #4315 0x18A14C: and x16, x16, #0x3f
+   #4316 0x18A150: str x14, [x17, x15]
+   #4317 0x18A154: ldur x17, [x29, #-0x10]
+   #4318 0x18A158: mov w14, #0x104
+   #4319 0x18A15C: ldr x15, [x6, #0x960]
+   #4320 0x18A160: movk w14, #0x101, lsl #16
+   #4321 0x18A164: orr x14, x17, x14
+   #4322 0x18A168: mov x17, #0xf06c
+   #4323 0x18A16C: movk x17, #0xf406, lsl #16
+   #4324 0x18A170: movk x17, #0x9ebb, lsl #32
+   #4325 0x18A174: movk x17, #0xff5f, lsl #48
+   #4326 0x18A178: eor x14, x14, x17
+   #4327 0x18A17C: add x14, x15, x14
+   #4328 0x18A180: ldur x15, [x29, #-8]
+   #4329 0x18A184: add x14, x14, x16, lsl #3
+   #4330 0x18A188: ldr x14, [x14]
+   #4331 0x18A18C: sub x15, x14, x15
+   #4332 0x18A190: mov w14, w0
+   #4333 0x18A194: br x15
+   #4334 0x18A0B4: ldr x14, [x28]
+   #4335 0x18A0B8: ldr w15, [x14]
+   #4336 0x18A0BC: ldr w16, [x14, #4]!
+   #4337 0x18A0C0: str x14, [x28]
+   #4338 0x18A0C4: ubfx x17, x15, #6, #0x1a
+   #4339 0x18A0C8: lsr w14, w15, #6
+   #4340 0x18A0CC: and w1, w17, #0x20
+   #4341 0x18A0D0: and w2, w17, #0x40
+   #4342 0x18A0D4: bfxil w1, w15, #0x10, #5
+   #4343 0x18A0D8: and w3, w17, #0x80
+   #4344 0x18A0DC: orr w1, w1, w2
+   #4345 0x18A0E0: and w2, w17, #0x100
+   #4346 0x18A0E4: orr w1, w1, w3
+   #4347 0x18A0E8: and w17, w17, #0x200
+   #4348 0x18A0EC: orr w1, w1, w2
+   #4349 0x18A0F0: lsl w2, w15, #4
+   #4350 0x18A0F4: orr w17, w1, w17
+   #4351 0x18A0F8: lsr x0, x15, #0x1b
+   #4352 0x18A0FC: bfi w17, w14, #0xa, #1
+   #4353 0x18A100: and w14, w2, #0x800
+   #4354 0x18A104: lsr x3, x15, #0x11
+   #4355 0x18A108: orr w14, w17, w14
+   #4356 0x18A10C: and w17, w2, #0x1000
+   #4357 0x18A110: and x26, x0, #0x10
+   #4358 0x18A114: and x0, x3, #0x10
+   #4359 0x18A118: orr w14, w14, w17
+   #4360 0x18A11C: and w17, w2, #0x2000
+   #4361 0x18A120: ubfx x1, x15, #0xb, #0x15
+   #4362 0x18A124: and w2, w2, #0x4000
+   #4363 0x18A128: bfxil x26, x15, #0x16, #4
+   #4364 0x18A12C: bfxil x0, x15, #0x1b, #4
+   #4365 0x18A130: orr w14, w14, w17
+   #4366 0x18A134: and w15, w1, #0x8000
+   #4367 0x18A138: orr w14, w14, w2
+   #4368 0x18A13C: orr w21, w14, w15
+   #4369 0x18A140: ldr x17, [x4, x26, lsl #3]
+   #4370 0x18A144: ldr x14, [x4, x0, lsl #3]
+   #4371 0x18A148: sxth x15, w21
+   #4372 0x18A14C: and x16, x16, #0x3f
+   #4373 0x18A150: str x14, [x17, x15]
+   #4374 0x18A154: ldur x17, [x29, #-0x10]
+   #4375 0x18A158: mov w14, #0x104
+   #4376 0x18A15C: ldr x15, [x6, #0x960]
+   #4377 0x18A160: movk w14, #0x101, lsl #16
+   #4378 0x18A164: orr x14, x17, x14
+   #4379 0x18A168: mov x17, #0xf06c
+   #4380 0x18A16C: movk x17, #0xf406, lsl #16
+   #4381 0x18A170: movk x17, #0x9ebb, lsl #32
+   #4382 0x18A174: movk x17, #0xff5f, lsl #48
+   #4383 0x18A178: eor x14, x14, x17
+   #4384 0x18A17C: add x14, x15, x14
+   #4385 0x18A180: ldur x15, [x29, #-8]
+   #4386 0x18A184: add x14, x14, x16, lsl #3
+   #4387 0x18A188: ldr x14, [x14]
+   #4388 0x18A18C: sub x15, x14, x15
+   #4389 0x18A190: mov w14, w0
+   #4390 0x18A194: br x15
+   #4391 0x18A0B4: ldr x14, [x28]
+   #4392 0x18A0B8: ldr w15, [x14]
+   #4393 0x18A0BC: ldr w16, [x14, #4]!
+   #4394 0x18A0C0: str x14, [x28]
+   #4395 0x18A0C4: ubfx x17, x15, #6, #0x1a
+   #4396 0x18A0C8: lsr w14, w15, #6
+   #4397 0x18A0CC: and w1, w17, #0x20
+   #4398 0x18A0D0: and w2, w17, #0x40
+   #4399 0x18A0D4: bfxil w1, w15, #0x10, #5
+   #4400 0x18A0D8: and w3, w17, #0x80
+  *(0x46AC78) = 0x0 (want 0x3001DAE0)
+  *(0x46AC70) = 0x00
+  store regions: {'scratch': 377, '46AC78-area': 4, 'heap300': 7}
+   heap-store insn=52 [0x46AC74] <- 00000000
+   heap-store insn=53 [0x46AC71] <- 02
+   heap-store insn=93 [0x46AC78] <- 00000000000000000000000000000000
+   heap-store insn=93 [0x46AC88] <- 00000000000000000000000000000000
+   heap-store insn=377 [0x3006A720] <- 00a7063000000000
+   heap-store insn=385 [0x3006A700] <- 48f43d0000000000
+   heap-store insn=421 [0x3006A6F0] <- d0a6063000000000
+   heap-store insn=429 [0x3006A6D0] <- 48f43d0000000000
+   heap-store insn=443 [0x30002E48] <- d0a6063000000000
+   heap-store insn=447 [0x30002E50] <- 30a7063000000000
+   heap-store insn=451 [0x30002E58] <- 30a7063000000000
+[EXC] ptr_native/live pc=421 mo=0x30045DE0: InterpError("CF 0x2D20E0 ptr_native/live: unimplemented 'udf #0' @0x48000DF0")
+Traceback (most recent call last):
+  File "E:\爬虫代码\爬虫代码\爬虫代码包\纯算抖音\40.1.0\xperseus_pure.py", line 2258, in _prim_native_call
+    self._dispatch_by_mo(mo, "ptr_native/live")
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\爬虫代码\爬虫代码\爬虫代码包\纯算抖音\40.1.0\xperseus_pure.py", line 1029, in _dispatch_by_mo
+    self._m0_call(cf, mo, tag)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "E:\爬虫代码\爬虫代码\爬虫代码包\纯算抖音\40.1.0\xperseus_pure.py", line 1135, in _m0_call
+    runner.run_cf(cf, tag)
+    ~~~~~~~~~~~~~^^^^^^^^^
+  File "E:\爬虫代码\爬虫代码\爬虫代码包\纯算抖音\40.1.0\probe_cf107.py", line 177, in run_cf
+    return _orig_run_cf(self, cf, tag)
+  File "E:\爬虫代码\爬虫代码\爬虫代码包\纯算抖音\40.1.0\cf_live.py", line 246, in run_cf
+    raise type(e)("CF 0x%X %s: %s" % (cf, tag, e)) from None
+arm_interp.InterpError: CF 0x2D20E0 ptr_native/live: unimplemented 'udf #0' @0x48000DF0
+
+halted=True pc=422 insns=73 mismatch=1

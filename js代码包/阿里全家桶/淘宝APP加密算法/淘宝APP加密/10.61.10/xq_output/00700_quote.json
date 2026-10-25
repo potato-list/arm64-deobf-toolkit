@@ -1,0 +1,58 @@
+{
+  "data": {
+    "items": [
+      {
+        "market": {
+          "status_id": 5,
+          "region": "HK",
+          "status": "交易中",
+          "time_zone": "Asia/Shanghai",
+          "time_zone_desc": null,
+          "delay_tag": 0,
+          "downgrade_night_session": false,
+          "daylight_savings": true
+        },
+        "quote": {
+          "symbol": "00700",
+          "code": "00700",
+          "exchange": "HK",
+          "name": "腾讯控股",
+          "type": 30,
+          "sub_type": "256",
+          "status": 1,
+          "current": 433.4,
+          "currency": "HKD",
+          "percent": 1.45,
+          "chg": 6.2,
+          "timestamp": 1780281685563,
+          "time": 1780281685563,
+          "lot_size": 100,
+          "tick_size": 0.2,
+          "open": 432.4,
+          "last_close": 427.2,
+          "high": 439.2,
+          "low": 430.0,
+          "avg_price": 435.0937,
+          "volume": 14911129,
+          "amount": 6473837324.816,
+          "turnover_rate": 0.16,
+          "amplitude": 2.15,
+          "market_capital": 3951767804259.0,
+          "float_market_capital": 3951767804259.0,
+          "total_shares": 9118061385,
+          "float_shares": 9118061385,
+          "issue_date": 1087315200000,
+          "lock_set": 0,
+          "current_year_percent": -26.8
+        },
+        "others": {
+          "cyb_switch": true
+        },
+        "tags": []
+      }
+    ],
+    "items_size": 1
+  },
+  "error_code": 0,
+  "error_description": ""
+}

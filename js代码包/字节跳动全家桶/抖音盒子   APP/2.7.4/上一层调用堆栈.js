@@ -1,0 +1,261 @@
+// 等待模块加载完成，再获取地址（解决找不到 so 的问题）
+setImmediate(function () {
+    console.log("[*] 开始 Hook 小荷健康 metasec 函数指针...");
+
+    // 延时等待 SO 加载
+    setTimeout(function () {
+        try {
+            const so = Process.findModuleByName("libsscronet.so");
+
+            if (!so) {
+                console.error("[-] 未找到 libsscronet.so");
+                Process.enumerateModules().forEach(m => {
+                    console.log("    " + m.name);
+                });
+                return;
+            }
+
+            console.log("[+] 找到 libsscronet.so，基址：" + so.base);
+
+            // ===================== 所有要监控的偏移量 =====================
+            const offsets = [
+                        0x28CDF5,
+0x28CDF8,
+0x28CDFC,
+0x28CDFD,
+0x28CE00,
+0x28CE04,
+0x28CE05,
+0x28CE08,
+0x28CE0C,
+0x28CE0D,
+0x28CE10,
+0x28CE14,
+0x28CE15,
+0x28CE18,
+0x28CE1C,
+0x28CE1D,
+0x28CE20,
+0x28CE24,
+0x28CE25,
+0x28CE28,
+0x28CE2C,
+0x28CE2D,
+0x28CE30,
+0x28CE34,
+0x28CE35,
+0x28CE38,
+0x28CE3C,
+0x28CE3D,
+0x28CE40,
+0x28CE44,
+0x28CE45,
+0x28CE48,
+0x28CE4C,
+0x28CE4D,
+0x28CE50,
+0x28CE54,
+0x28CE55,
+0x28CE58,
+0x28CE5C,
+0x28CE5D,
+0x28CE60,
+0x28CE64,
+0x28CE65,
+0x28CE68,
+0x28CE6C,
+0x28CE6D,
+0x28CE70,
+0x28CE74,
+0x28CE75,
+0x28CE78,
+0x28CE7C,
+0x28CE7D,
+0x28CE80,
+0x28CE84,
+0x28CE85,
+0x28CE88,
+0x28CE8C,
+0x28CE8D,
+0x28CE90,
+0x28CE94,
+0x28CE95,
+0x28CE98,
+0x28CE9C,
+0x28CE9D,
+0x28CEA0,
+0x28CEA4,
+0x28CEA5,
+0x28CEA8,
+0x28CEAC,
+0x28CEAD,
+0x28CEB0,
+0x28CEB4,
+0x28CEB5,
+0x28CEB8,
+0x28CEBC,
+0x28CEBD,
+0x28CEC0,
+0x28CEC1,
+0x28CEC8,
+0x28CECC,
+0x28CED0,
+0x28CED1,
+0x28CEE0,
+0x28CEE4,
+0x28CEE8,
+0x28CEEC,
+0x28CEF0,
+0x28CEF4,
+0x28CEF5,
+0x28CEF8,
+0x28CEFC,
+0x28CEFD,
+0x28CF00,
+0x28CF04,
+0x28CF05,
+0x28CF08,
+0x28CF0C,
+0x28CF0D,
+0x28CF10,
+0x28CF14,
+0x28CF18,
+0x28CF1C,
+0x28CF20,
+0x28CF24,
+0x28CF25,
+0x28CF26,
+0x28CF27,
+0x28CF28,
+0x28CF2C,
+0x28CF30,
+0x28CF34,
+0x28CF35,
+0x28CF36,
+0x28CF37,
+0x28CF38,
+0x28CF39,
+0x28CF3A,
+0x28CF3B,
+0x28CF3C,
+0x28CF3D,
+0x28CF3E,
+0x28CF3F,
+0x28CF40,
+0x28CF41,
+0x28CF42,
+0x28CF43,
+0x28CF44,
+0x28CF48,
+0x28CF4C,
+0x28CF50,
+0x28CF54,
+0x28CF58,
+0x28CF5C,
+0x28CF60,
+0x28CF64,
+0x28CF68,
+0x28CF6C,
+0x28CF6D,
+0x28CF6E,
+0x28CF6F,
+0x28CF70,
+0x28CF74,
+0x28CF78,
+0x28CF7C,
+0x28CF80,
+0x28CF84,
+0x28CF85,
+0x28CF86,
+0x28CF87,
+0x28CF88,
+0x28CF8C,
+0x28CF90,
+0x28CF94,
+0x28CF98,
+0x28CF9C,
+0x28CFA0,
+0x28CFA4,
+0x28CFA8,
+0x28CFAC,
+0x28CFB0,
+0x28CFB4,
+0x28CFB8,
+0x28CFBC,
+0x28CFC0,
+0x28CFC4,
+0x28CFC8,
+0x28CFCC,
+0x28CFD0,
+0x28CFD4,
+0x28CFD8,
+0x28CFD9,
+0x28CFDA,
+0x28CFDB,
+0x28CFDC,
+0x28CFDD,
+0x28CFDE,
+0x28CFDF,
+0x28CFE0,
+0x28CFE4,
+0x28CFE8,
+0x28CFE9,
+0x28CFEA,
+0x28CFEB,
+0x28CFEC,
+0x28CFF0,
+0x28CFF4,
+0x28CFF5,
+0x28CFF6,
+0x28CFF7,
+0x28CFF8,
+0x28CFF9,
+0x28CFFA,
+0x28CFFB,
+0x28CFFC,
+0x28CFFD,
+0x28D000,
+0x28D004,
+0x28D005,
+0x28D006,
+0x28D007,
+0x28D008,
+            ];
+
+            // 批量生成指针
+            const pointerList = offsets.map(offset => ({
+                name: "qword_" + offset.toString(16).toUpperCase(),
+                ptr: so.base.add(offset)
+            }));
+
+            console.log("[+] 总共加载监控指针数量：" + pointerList.length);
+
+            // 轮询所有指针
+            setInterval(() => {
+                pointerList.forEach(item => {
+                    try {
+                        const func = item.ptr.readPointer();
+                        if (func.isNull()) return;
+
+                        const mod = Process.findModuleByAddress(func);
+                        if (!mod) return;
+
+                        console.log("\n[成功定位 " + item.name + " 对应的加密函数]");
+                        console.log("SO 名称：", mod.name);
+                        console.log("函数绝对地址：", func);
+                        console.log("函数相对偏移：", "0x" + func.sub(mod.base).toString(16));
+                    } catch (e) { }
+                });
+            }, 1000);
+
+        } catch (e) {
+            console.error("[-] 初始化失败：", e);
+        }
+    }, 3000);
+});
+
+
+// frida -Uf com.ss.android.jumanji -l 上一层调用堆栈.js
+// frida -Uf com.ss.android.jumanji -l 不能动核心代码.js
+// 住小帮             com.ss.android.homed
+

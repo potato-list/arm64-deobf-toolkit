@@ -1,0 +1,7 @@
+﻿=== LIVE 镜像加载 (14 regions) frame=0x107D91D0 ===
+halted=True pc=65 insns=42
+CF 调用: 1
+
+=== MISMATCH / native 日志 (最后 25) ===
+  ('MISMATCH/full:op22', '0x107D91D0:64', 7, 's5 want=0xFFFFFFFFC91333C6 got=0x0; s6 want=0x33C6 got=0x0; s7 want=0x13 got=0x0; s9 want=0x3300 got=0x0; s10 want=0x30043B00 got=0x30046200; s11 want=0x30043AF0 got=0x300461F0')
+  ('op22/replay', 64, 2)

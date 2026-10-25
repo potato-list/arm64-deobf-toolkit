@@ -1,0 +1,62 @@
+{
+  "pid": 15656,
+  "version": "1.0.0",
+  "state": "stopping",
+  "stopping": true,
+  "valid_tickets": 0,
+  "pool_target": 24,
+  "pool_min": 4,
+  "concurrency": 6,
+  "verify": true,
+  "storefront_mix": {
+    "CN": 0.7,
+    "HK": 0.3
+  },
+  "minted": 0,
+  "failed": 0,
+  "rejected_by_verify": 0,
+  "high_risk": 0,
+  "purged": 0,
+  "evicted_by_crawler": 0,
+  "no_proxy": 2568,
+  "avg_mint_seconds": 0.0,
+  "total_mint_seconds": 0.0,
+  "last_top_up_seconds": 32.128,
+  "uptime_seconds": 9659.6,
+  "started_at": 1792900612.325,
+  "ticket_dir": "F:\\GitHub仓库\\home_test\\爬虫核心代码包（新版）\\python 公司\\iphone-duo-stock-main-c9cba77c2224b06cc1d269117ac4d6d295af1d4a\\.cookie_pool\\active",
+  "heartbeat_file": "F:\\GitHub仓库\\home_test\\爬虫核心代码包（新版）\\python 公司\\iphone-duo-stock-main-c9cba77c2224b06cc1d269117ac4d6d295af1d4a\\.cookie_pool\\minter.heartbeat",
+  "minted_by_storefront": {},
+  "minted_by_device": {},
+  "proxy": {
+    "enabled": true,
+    "provider": "juliang",
+    "ip_ttl": 35.0,
+    "ip_ttl_providers": [
+      "juliang"
+    ],
+    "available": 0,
+    "queued": 0,
+    "by_provider": {},
+    "avg_age": 0.0,
+    "oldest_age": 0.0,
+    "inflight": 0,
+    "cooling": 0,
+    "max_inflight_per_ip": 2,
+    "stats": {
+      "fetched": 0,
+      "validated": 0,
+      "rejected": 0,
+      "acquired": 0,
+      "acquire_timeout": 2568,
+      "cooldown_541": 0,
+      "cooldown_err": 0,
+      "cooldown_transient": 0,
+      "flaky_evicted": 0,
+      "refills": 0,
+      "ttl_evicted": 0,
+      "dead_instant": 0
+    }
+  },
+  "ts": 1792910271.9165301
+}

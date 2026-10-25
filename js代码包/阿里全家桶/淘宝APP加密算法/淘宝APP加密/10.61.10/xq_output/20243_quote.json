@@ -1,0 +1,58 @@
+{
+  "data": {
+    "items": [
+      {
+        "market": {
+          "status_id": 7,
+          "region": "HK",
+          "status": "已收盘",
+          "time_zone": "Asia/Shanghai",
+          "time_zone_desc": null,
+          "delay_tag": 0,
+          "downgrade_night_session": false,
+          "daylight_savings": true
+        },
+        "quote": {
+          "symbol": "20243",
+          "code": "20243",
+          "exchange": "HK",
+          "name": "金云信证六五购A",
+          "type": 32,
+          "sub_type": "",
+          "status": 2,
+          "current": 0.01,
+          "currency": "HKD",
+          "percent": null,
+          "chg": null,
+          "timestamp": 1779931800001,
+          "time": 1779931800001,
+          "lot_size": 2000,
+          "tick_size": 0.001,
+          "open": null,
+          "last_close": 0.01,
+          "high": null,
+          "low": null,
+          "avg_price": null,
+          "volume": null,
+          "amount": null,
+          "turnover_rate": null,
+          "amplitude": null,
+          "market_capital": null,
+          "float_market_capital": null,
+          "total_shares": null,
+          "float_shares": null,
+          "issue_date": 1757347200000,
+          "lock_set": null,
+          "current_year_percent": null
+        },
+        "others": {
+          "cyb_switch": true
+        },
+        "tags": []
+      }
+    ],
+    "items_size": 1
+  },
+  "error_code": 0,
+  "error_description": ""
+}

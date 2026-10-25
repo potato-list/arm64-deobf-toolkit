@@ -1,0 +1,45 @@
+﻿halted=False pc=569 insns=300000
+
+[0] insn=137
+  load64 op(f16=0x30065998): slot4 + 0 (src=0x107DE810) -> val=0x107DEF20 -> slot5
+  cond_br op(f8=0x300659C8): cmp slot5 vs slot0: a=0x3F800000 b=0x0 equal=False
+  raw f16: 04053003000000000000000000000000
+  raw f8 : 0500fd00000000000000000000000000
+
+[1] insn=218
+  load64 op(f16=0x30065998): slot4 + 0 (src=0x107DE810) -> val=0x107DEF20 -> slot5
+  cond_br op(f8=0x300659C8): cmp slot5 vs slot0: a=0x3F800000 b=0x0 equal=False
+  raw f16: 04053003000000000000000000000000
+  raw f8 : 0500fd00000000000000000000000000
+
+[2] insn=299
+  load64 op(f16=0x30065998): slot4 + 0 (src=0x107DE810) -> val=0x107DEF20 -> slot5
+  cond_br op(f8=0x300659C8): cmp slot5 vs slot0: a=0x3F800000 b=0x0 equal=False
+  raw f16: 04053003000000000000000000000000
+  raw f8 : 0500fd00000000000000000000000000
+
+[3] insn=380
+  load64 op(f16=0x30065998): slot4 + 0 (src=0x107DE810) -> val=0x107DEF20 -> slot5
+  cond_br op(f8=0x300659C8): cmp slot5 vs slot0: a=0x3F800000 b=0x0 equal=False
+  raw f16: 04053003000000000000000000000000
+  raw f8 : 0500fd00000000000000000000000000
+
+[4] insn=461
+  load64 op(f16=0x30065998): slot4 + 0 (src=0x107DE810) -> val=0x107DEF20 -> slot5
+  cond_br op(f8=0x300659C8): cmp slot5 vs slot0: a=0x3F800000 b=0x0 equal=False
+  raw f16: 04053003000000000000000000000000
+  raw f8 : 0500fd00000000000000000000000000
+
+[5] insn=542
+  load64 op(f16=0x30065998): slot4 + 0 (src=0x107DE810) -> val=0x107DEF20 -> slot5
+  cond_br op(f8=0x300659C8): cmp slot5 vs slot0: a=0x3F800000 b=0x0 equal=False
+  raw f16: 04053003000000000000000000000000
+  raw f8 : 0500fd00000000000000000000000000
+
+=== 候选 json ===
+  full_replay_table.json (52903 bytes)
+  full_replay_table_before.json (137675 bytes)
+  m0_objs.json (45583 bytes)
+  main_vm.json (80 bytes)
+  method_objs.json (6787 bytes)
+  native_calls_resolved.json (75507 bytes)

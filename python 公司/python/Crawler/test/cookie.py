@@ -1,0 +1,9 @@
+HOST = 'ht/270.0'
+
+DY_COOKIE = ''
+BILIBILI_COOKIE = ""
+JD_COOKIE = ''
+KS_COOKIE = ''
+TB_COOKIE = ''
+WEIBO_COOKIE = ''
+XHS_COOKIE = ''

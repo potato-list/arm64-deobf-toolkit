@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>JS 高级混淆工具 Professional Max 极致纯净版</title>
+    <style>
+        :root {
+            --bg-color: #f3f4f6;
+            --panel-bg: #ffffff;
+            --text-color: #1f2937;
+            --border-color: #e5e7eb;
+            --primary-color: #2563eb;
+            --primary-hover: #1d4ed8;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 15px;
+        }
+
+        /* 登录/注册卡片样式 (已弃用，留作样式备份) */
+        .auth-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 80vh;
+        }
+        .auth-card {
+            background: var(--panel-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+            border: 1px solid var(--border-color);
+            width: 360px;
+        }
+        .auth-title {
+            font-size: 20px;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 20px;
+            color: var(--primary-color);
+        }
+        .auth-tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--border-color);
+        }
+        .auth-tab {
+            flex: 1;
+            text-align: center;
+            padding: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            color: #6b7280;
+        }
+        .auth-tab.active {
+            color: var(--primary-color);
+            border-bottom: 2px solid var(--primary-color);
+            margin-bottom: -2px;
+        }
+        .auth-input {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+        .auth-btn {
+            width: 100%;
+            padding: 10px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .auth-btn:hover { background: var(--primary-hover); }
+
+        /* 主程序框架控制：默认直接展示 */
+        #appContainer { display: block; }
+
+        /* 混淆器原有样式 */
+        header {
+            background: var(--panel-bg);
+            padding: 12px 20px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid var(--border-color);
+        }
+        h2 { margin: 0; font-size: 18px; display: flex; align-items: center; gap: 8px; }
+        .progress-container {
+            background: var(--panel-bg);
+            padding: 10px 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border: 1px solid var(--border-color);
+        }
+        .progress-bar-bg { background: #e5e7eb; border-radius: 6px; height: 12px; overflow: hidden; margin-top: 4px; }
+        .progress-bar-fill { background: #10b981; width: 0%; height: 100%; transition: width 0.3s ease; }
+        .progress-status { font-size: 13px; color: #4b5563; text-align: center; margin-top: 4px; }
+        .main-container { display: grid; grid-template-columns: 1.2fr 1fr; gap: 15px; }
+        .panel { background: var(--panel-bg); border-radius: 8px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); border: 1px solid var(--border-color); }
+        .panel-title { font-size: 14px; font-weight: 600; margin-top: 0; margin-bottom: 10px; padding-bottom: 4px; border-bottom: 1px solid var(--border-color); color: var(--primary-color); }
+        textarea { width: 100%; height: 250px; border: 1px solid var(--border-color); border-radius: 6px; padding: 10px; font-family: monospace; font-size: 12px; box-sizing: border-box; background: #fafafa; }
+        .log-box { height: 130px; background: #111827; color: #10b981; font-family: monospace; font-size: 12px; padding: 10px; border-radius: 6px; overflow-y: auto; white-space: pre-wrap; margin-top: 5px; }
+        .config-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .full-width { grid-column: span 2; }
+        .form-group { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+        .form-group-block { display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
+        input[type="text"], input[type="number"], select { padding: 4px 8px; border: 1px solid var(--border-color); border-radius: 4px; font-size: 12px; width: 100%; box-sizing: border-box; }
+        .range-container { display: flex; align-items: center; gap: 8px; width: 100%; }
+        input[type="range"] { flex: 1; }
+        footer-buttons { grid-column: span 2; background: var(--panel-bg); padding: 12px; border-radius: 8px; margin-top: 15px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; border: 1px solid var(--border-color); }
+        .btn { padding: 6px 12px; border-radius: 4px; border: 1px solid #d1d5db; background: #fff; cursor: pointer; font-size: 13px; }
+        .btn:hover { background: #f3f4f6; }
+        .btn-primary { background: var(--primary-color); color: white; border: none; font-weight: bold;}
+        .btn-primary:hover { background: var(--primary-hover); }
+        .btn-max { background: #dc2626; color: white; border: none; }
+        .btn-medium { background: #d97706; color: white; border: none; }
+        .btn-low { background: #059669; color: white; border: none; }
+        .btn-tpl { background: #6b7280; color: white; border: none; }
+    </style>
+</head>
+<body>
+
+    <div id="authContainer" class="auth-wrapper" style="display: none;">
+        <div class="auth-card">
+            <div class="auth-title">JS 混淆工具系统权限</div>
+            <div class="auth-tabs">
+                <div id="tabLogin" class="auth-tab active" onclick="switchAuthTab('login')">安全登录</div>
+                <div id="tabRegister" class="auth-tab" onclick="switchAuthTab('register')">新户注册</div>
+            </div>
+            <input type="text" id="authUsername" class="auth-input" placeholder="输入用户名">
+            <input type="password" id="authPassword" class="auth-input" placeholder="输入密码">
+            <button id="authSubmitBtn" class="auth-btn" onclick="handleAuthSubmit()">立即登录</button>
+        </div>
+    </div>
+
+    <div id="appContainer" style="display: block;">
+        <header>
+            <h2>🚀 JS 高级混淆工具 Professional Max 极致纯净版</h2>
+            <div>当前账户：<span id="accountUser" style="color:#059669; font-weight:bold; margin-right:15px;">免登游客模式</span> 快捷状态：<span id="topStatus" style="font-weight: bold; color: #2563eb;">准备就绪</span></div>
+        </header>
+
+        <div class="progress-container">
+            <div style="display:flex; justify-content:space-between; font-size:12px; color:#6b7280;">
+                <span>混淆任务流水进度</span>
+                <span id="p_per">0%</span>
+            </div>
+            <div class="progress-bar-bg">
+                <div class="progress-bar-fill" id="p_fill"></div>
+            </div>
+            <div class="progress-status" id="p_text">就绪</div>
+        </div>
+
+        <div class="main-container">
+            <div class="panel">
+                <div class="panel-title">源代码</div>
+                <textarea id="sourceCode" placeholder="请在此处粘贴 JavaScript 源代码...">console.log('测试代码预览');</textarea>
+
+                <div class="panel-title" style="margin-top:15px;">混淆输出</div>
+                <textarea id="outputCode" readonly placeholder="高级加严混淆后的核心成果将输出到这里..."></textarea>
+
+                <div class="panel-title" style="margin-top:15px;">运行日志</div>
+                <div id="logText" class="log-box"></div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-title">文件设置 & 基础选项</div>
+                <div class="config-grid">
+                    <div class="form-group"><label><input type="checkbox" id="compact" checked> 紧凑模式</label></div>
+                    <div class="form-group"><label><input type="checkbox" id="simplify"> 简化代码</label></div>
+                    <div class="form-group"><label><input type="checkbox" id="disableConsoleOutput" checked> 禁用 console 输出</label></div>
+                    <div class="form-group"><label><input type="checkbox" id="selfDefending" checked> 自我防御</label></div>
+                    <div class="form-group"><label><input type="checkbox" id="ignoreImports" checked> 忽略导入</label></div>
+                    <div class="form-group"><label><input type="checkbox" id="preserveStrings"> 保留字符串</label></div>
+                    <div class="form-group"><label><input type="checkbox" id="numbersToExpressions" checked> 数字转表达式</label></div>
+                    <div class="form-group"><label><input type="checkbox" id="unicodeEscapeSequence" checked> Unicode 转义</label></div>
+                    <div class="form-group"><label><input type="checkbox" id="transformObjectKeys" checked> 转换对象键</label></div>
+                    <div class="form-group"><label><input type="checkbox" id="hexadecimalEscape" checked> 十六进制转义</label></div>
+
+                    <div class="form-group" style="color: #059669; font-weight: bold;"><label><input type="checkbox" id="useTerser" checked> ✅ Terser (加严二次混淆)</label></div>
+                    <div class="form-group"><label><input type="checkbox" id="enable_watermark"> 🔒启用水印</label></div>
+                    <div class="form-group full-width"><input type="text" id="watermark_text" value="Copyright-Owner" placeholder="水印文字"></div>
+                    <div class="form-group full-width" style="color:#b91c1c;"><label><input type="checkbox" id="enable_anti_debug"> 反爬增强 (嵌入极速Bypass反调试逻辑)</label></div>
+                </div>
+
+                <div class="panel-title" style="margin-top:15px;">高级混淆配置</div>
+                <div class="config-grid">
+                    <div class="form-group-block full-width">
+                        <label>控制流扁平化几率</label>
+                        <div class="range-container">
+                            <input type="checkbox" id="controlFlowFlattening" checked>
+                            <input type="range" id="controlFlowFlatteningThreshold" min="0" max="1" step="0.1" value="1.0">
+                        </div>
+                    </div>
+
+                    <div class="form-group-block">
+                        <label><input type="checkbox" id="stringArray" checked> 字符串加密</label>
+                        <select id="stringArrayEncoding">
+                            <option value="base64">base64</option>
+                            <option value="rc4">rc4</option>
+                            <option value="base64,rc4" selected>base64, rc4 多重</option>
+                        </select>
+                    </div>
+                    <div class="form-group-block">
+                        <label>字符串加密几率</label>
+                        <input type="range" id="stringArrayThreshold" min="0" max="1" step="0.1" value="1.0">
+                    </div>
+
+                    <div class="form-group-block">
+                        <label><input type="checkbox" id="splitStrings" checked> 分割字符串</label>
+                        <input type="number" id="splitStringsChunkLength" value="7">
+                    </div>
+                    <div class="form-group" style="align-items: flex-end;"><label><input type="checkbox" id="stringArrayRotate" checked> 字符串数组旋转</label></div>
+
+                    <div class="form-group-block full-width">
+                        <label>VMP虚拟机混淆几率</label>
+                        <div class="range-container">
+                            <input type="checkbox" id="vmObfuscation" checked>
+                            <input type="range" id="vmObfuscationThreshold" min="0" max="1" step="0.1" value="1.0">
+                        </div>
+                    </div>
+
+                    <div class="form-group-block full-width">
+                        <label>注入死代码强度</label>
+                        <div class="range-container">
+                            <input type="checkbox" id="deadCodeInjection" checked>
+                            <input type="range" id="deadCodeInjectionThreshold" min="0" max="1" step="0.1" value="0.4">
+                        </div>
+                    </div>
+
+                    <div class="form-group"><label><input type="checkbox" id="renameGlobals" checked> 重命名全局变量</label></div>
+                    <div class="form-group"><label><input type="checkbox" id="renameProperties" checked> 重命名属性</label></div>
+
+                    <div class="form-group-block full-width">
+                        <label>标识符混淆生成器</label>
+                        <select id="identifierNamesGenerator">
+                            <option value="hexadecimal" selected>hexadecimal</option>
+                            <option value="mangled">mangled</option>
+                            <option value="mangled-shuffled">mangled-shuffled</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group-block">
+                        <label><input type="checkbox" id="debugProtection" checked> 防调试阻断</label>
+                        <input type="number" id="debugProtectionInterval" value="200">
+                    </div>
+                    <div class="form-group-block">
+                        <label>混淆随机种子 (Seed)</label>
+                        <input type="number" id="seed" value="826523514">
+                    </div>
+
+                    <div class="form-group-block full-width"><label>保留名称</label><input type="text" id="reservedNames" placeholder="逗号分隔"></div>
+                    <div class="form-group-block full-width"><label>保留字符串</label><input type="text" id="reservedStrings" placeholder="逗号分隔"></div>
+                    <div class="form-group-block full-width"><label>域名锁定</label><input type="text" id="domainLock" placeholder="逗号分隔"></div>
+                </div>
+            </div>
+
+            <footer-buttons>
+                <button class="btn btn-low" onclick="presetLow()">轻度强度</button>
+                <button class="btn btn-medium" onclick="presetMedium()">中度强度</button>
+                <button class="btn btn-max" onclick="presetMax()">顶级强度</button>
+                <button class="btn btn-tpl" onclick="templateWeb()">模板-前端</button>
+                <button class="btn btn-tpl" onclick="templateMini()">模板-小程序</button>
+                <button class="btn btn-tpl" onclick="templateNode()">模板-服务端</button>
+                <button class="btn btn-tpl" onclick="templateAntibot()">模板-反爬版</button>
+                <button class="btn" onclick="openAdvanced()">高级设置</button>
+                <button class="btn" onclick="resetConfig()">重置配置</button>
+                <button class="btn" onclick="copyConfig()">复制配置</button>
+                <button class="btn" onclick="generateReport()">分析报告</button>
+                <button class="btn" onclick="testObfCode()">测试代码</button>
+                <button class="btn btn-primary" onclick="runObfuscation()">🚀 立即混淆</button>
+            </footer-buttons>
+        </div>
+    </div>
+
+    <script>
+        // ==================== 智能路由网关 ====================
+        const BASE_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || !window.location.hostname
+            ? 'http://localhost:3000'
+            : 'https://js-dlyy.onrender.com';
+
+        // ==================== 彻底停用登录拦截拦截机 ====================
+        window.addEventListener('DOMContentLoaded', () => {
+            // 默认直接执行主界面日志初始化
+            log("🔓 免登纯净沙箱环境已就绪。所有接口现已进入无阻断透传状态。");
+        });
+
+        // 留空废弃逻辑，防止老页面调用报错
+        function switchAuthTab(mode) {}
+        function handleAuthSubmit() {}
+        function handleLogout() {}
+
+        // ==================== 混淆核心业务引擎 ====================
+        function log(msg) {
+            const time = new Date().toTimeString().split(' ')[0];
+            const logBox = document.getElementById('logText');
+            if (logBox) {
+                logBox.innerText += `[${time}] ${msg}\n`;
+                logBox.scrollTop = logBox.scrollHeight;
+            }
+        }
+
+        function setProgress(val, text) {
+            document.getElementById('p_fill').style.width = val + '%';
+            document.getElementById('p_per').innerText = val + '%';
+            document.getElementById('p_text').innerText = text;
+        }
+
+        function parseList(id) {
+            const val = document.getElementById(id).value.trim();
+            return val ? val.split(',').map(x => x.trim()).filter(x => x) : [];
+        }
+
+        function presetLow() {
+            document.getElementById('compact').checked = true;
+            document.getElementById('simplify').checked = true;
+            document.getElementById('controlFlowFlattening').checked = false;
+            document.getElementById('numbersToExpressions').checked = false;
+            document.getElementById('stringArray').checked = true;
+            document.getElementById('stringArrayEncoding').value = 'base64';
+            document.getElementById('stringArrayThreshold').value = 0.5;
+            document.getElementById('renameGlobals').checked = false;
+            document.getElementById('disableConsoleOutput').checked = false;
+            document.getElementById('vmObfuscation').checked = false;
+            document.getElementById('splitStrings').checked = false;
+            document.getElementById('selfDefending').checked = false;
+            document.getElementById('hexadecimalEscape').checked = false;
+            document.getElementById('renameProperties').checked = false;
+            document.getElementById('debugProtection').checked = false;
+            document.getElementById('identifierNamesGenerator').value = 'mangled';
+            document.getElementById('transformObjectKeys').checked = false;
+            document.getElementById('unicodeEscapeSequence').checked = false;
+            document.getElementById('preserveStrings').checked = true;
+            document.getElementById('stringArrayRotate').checked = false;
+            document.getElementById('deadCodeInjection').checked = false;
+            document.getElementById('useTerser').checked = false;
+            log("已切换：轻度强度");
+        }
+
+        function presetMedium() {
+            document.getElementById('compact').checked = true;
+            document.getElementById('simplify').checked = true;
+            document.getElementById('controlFlowFlattening').checked = true;
+            document.getElementById('controlFlowFlatteningThreshold').value = 0.75;
+            document.getElementById('numbersToExpressions').checked = true;
+            document.getElementById('stringArray').checked = true;
+            document.getElementById('stringArrayEncoding').value = 'base64';
+            document.getElementById('stringArrayThreshold').value = 0.75;
+            document.getElementById('renameGlobals').checked = false;
+            document.getElementById('disableConsoleOutput').checked = false;
+            document.getElementById('vmObfuscation').checked = false;
+            document.getElementById('splitStrings').checked = true;
+            document.getElementById('splitStringsChunkLength').value = 10;
+            document.getElementById('selfDefending').checked = true;
+            document.getElementById('hexadecimalEscape').checked = false;
+            document.getElementById('renameProperties').checked = false;
+            document.getElementById('debugProtection').checked = false;
+            document.getElementById('identifierNamesGenerator').value = 'mangled';
+            document.getElementById('transformObjectKeys').checked = false;
+            document.getElementById('unicodeEscapeSequence').checked = false;
+            document.getElementById('preserveStrings').checked = false;
+            document.getElementById('stringArrayRotate').checked = true;
+            document.getElementById('deadCodeInjection').checked = true;
+            document.getElementById('deadCodeInjectionThreshold').value = 0.25;
+            document.getElementById('useTerser').checked = true;
+            log("已切换：中度强度");
+        }
+
+        function presetMax() {
+            document.getElementById('compact').checked = true;
+            document.getElementById('simplify').checked = false;
+            document.getElementById('controlFlowFlattening').checked = true;
+            document.getElementById('controlFlowFlatteningThreshold').value = 1.0;
+            document.getElementById('numbersToExpressions').checked = true;
+            document.getElementById('stringArray').checked = true;
+            document.getElementById('stringArrayEncoding').value = 'base64,rc4';
+            document.getElementById('stringArrayThreshold').value = 1.0;
+            document.getElementById('renameGlobals').checked = true;
+            document.getElementById('disableConsoleOutput').checked = true;
+            document.getElementById('vmObfuscation').checked = true;
+            document.getElementById('vmObfuscationThreshold').value = 1.0;
+            document.getElementById('splitStrings').checked = true;
+            document.getElementById('splitStringsChunkLength').value = 7;
+            document.getElementById('selfDefending').checked = true;
+            document.getElementById('ignoreImports').checked = true;
+            document.getElementById('hexadecimalEscape').checked = true;
+            document.getElementById('renameProperties').checked = true;
+            document.getElementById('debugProtection').checked = true;
+            document.getElementById('debugProtectionInterval').value = 200;
+            document.getElementById('identifierNamesGenerator').value = 'hexadecimal';
+            document.getElementById('transformObjectKeys').checked = true;
+            document.getElementById('unicodeEscapeSequence').checked = true;
+            document.getElementById('seed').value = Math.floor(Math.random() * 999999999);
+            document.getElementById('preserveStrings').checked = false;
+            document.getElementById('stringArrayRotate').checked = true;
+            document.getElementById('deadCodeInjection').checked = true;
+            document.getElementById('deadCodeInjectionThreshold').value = 0.4;
+            document.getElementById('useTerser').checked = true;
+            log("已切换：顶级强度");
+        }
+
+        function templateWeb(){ presetMax(); document.getElementById('ignoreImports').checked = true; log("已切换：Web前端模板"); }
+        function templateMini(){ presetMedium(); document.getElementById('compact').checked = true; document.getElementById('simplify').checked = true; log("已切换：小程序模板"); }
+        function templateNode(){ presetMax(); document.getElementById('debugProtection').checked = false; log("已切换：Node服务端模板"); }
+        function templateAntibot(){ presetMax(); document.getElementById('enable_anti_debug').checked = true; document.getElementById('enable_watermark').checked = true; log("已切换：反爬防盗模板"); }
+
+        function resetConfig() { presetMax(); document.getElementById('enable_anti_debug').checked = false; document.getElementById('enable_watermark').checked = false; log("✅ 配置已重置"); }
+        function openAdvanced() { alert("当前种子: " + document.getElementById('seed').value + "\n水印文字: " + document.getElementById('watermark_text').value); }
+
+        function copyConfig() {
+            navigator.clipboard.writeText(JSON.stringify({ seed: document.getElementById('seed').value }, null, 2));
+            log("✅ 核心序列化种子已复制");
+        }
+
+        function testObfCode() {
+            const code = document.getElementById('outputCode').value;
+            if(!code || code.startsWith("正在")) return alert("请先完成代码混淆任务");
+            try {
+                eval(code);
+                log("内部运行环境测试：正常运行 ✅");
+                alert("浏览器内置沙箱环境测试：解译正常！");
+            } catch(e) {
+                log("内部测试产生捕获异常: " + e.message);
+                alert("测试失败，发生逻辑异常: " + e.message);
+            }
+        }
+
+        function generateReport() {
+            const src = document.getElementById('sourceCode').value;
+            const out = document.getElementById('outputCode').value;
+            if(!out || out.startsWith("正在")) return alert("无可用报告数据");
+            alert(`JS混淆多模态分析报告\n时间：${new Date().toLocaleString()}\n源文件大小：${src.length} 字节\n混淆后大小：${out.length} 字节\n膨胀率：+${Math.round((out.length-src.length)/src.length*100)}%`);
+        }
+
+        async function runObfuscation() {
+            const code = document.getElementById('sourceCode').value;
+            if(!code.trim()) return alert("请输入源代码");
+
+            setProgress(10, "正在构建底层参数拓扑结构...");
+            const encRaw = document.getElementById('stringArrayEncoding').value;
+
+            const payload = {
+                code: code,
+                useTerser: document.getElementById('useTerser').checked,
+                enableWatermark: document.getElementById('enable_watermark').checked,
+                watermarkText: document.getElementById('watermark_text').value,
+                enableAntiDebug: document.getElementById('enable_anti_debug').checked,
+                config: {
+                    compact: document.getElementById('compact').checked,
+                    simplify: document.getElementById('simplify').checked,
+                    controlFlowFlattening: document.getElementById('controlFlowFlattening').checked,
+                    controlFlowFlatteningThreshold: parseFloat(document.getElementById('controlFlowFlatteningThreshold').value),
+                    numbersToExpressions: document.getElementById('numbersToExpressions').checked,
+                    stringArray: document.getElementById('stringArray').checked,
+                    stringArrayEncoding: encRaw.includes(',') ? encRaw.split(',') : [encRaw],
+                    stringArrayThreshold: parseFloat(document.getElementById('stringArrayThreshold').value),
+                    renameGlobals: document.getElementById('renameGlobals').checked,
+                    disableConsoleOutput: document.getElementById('disableConsoleOutput').checked,
+                    vmObfuscation: document.getElementById('vmObfuscation').checked,
+                    vmObfuscationThreshold: parseFloat(document.getElementById('vmObfuscationThreshold').value),
+                    splitStrings: document.getElementById('splitStrings').checked,
+                    splitStringsChunkLength: parseInt(document.getElementById('splitStringsChunkLength').value),
+                    selfDefending: document.getElementById('selfDefending').checked,
+                    ignoreImports: document.getElementById('ignoreImports').checked,
+                    hexadecimalEscape: document.getElementById('hexadecimalEscape').checked,
+                    renameProperties: document.getElementById('renameProperties').checked,
+                    debugProtection: document.getElementById('debugProtection').checked,
+                    debugProtectionInterval: parseInt(document.getElementById('debugProtectionInterval').value),
+                    domainLock: parseList('domainLock'),
+                    identifierNamesGenerator: document.getElementById('identifierNamesGenerator').value,
+                    transformObjectKeys: document.getElementById('transformObjectKeys').checked,
+                    unicodeEscapeSequence: document.getElementById('unicodeEscapeSequence').checked,
+                    seed: parseInt(document.getElementById('seed').value),
+                    reservedNames: parseList('reservedNames'),
+                    reservedStrings: parseList('reservedStrings'),
+                    deadCodeInjection: document.getElementById('deadCodeInjection').checked,
+                    deadCodeInjectionThreshold: parseFloat(document.getElementById('deadCodeInjectionThreshold').value),
+                    stringArrayRotate: document.getElementById('stringArrayRotate').checked
+                }
+            };
+
+            setProgress(40, "正在上传至远程计算集群进行高阶混淆...");
+            document.getElementById('outputCode').value = "云端高负荷计算引擎执行中，扁平化矩阵重构中...";
+
+            try {
+                const response = await fetch(`${BASE_URL}/api/obfuscate`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                const contentType = response.headers.get("content-type");
+                if (!contentType || !contentType.includes("application/json")) {
+                    document.getElementById('outputCode').value = "通信异常：后端返回了非JSON响应。";
+                    setProgress(0, "网关失效");
+                    return;
+                }
+
+                const result = await response.json();
+
+                if(result.success) {
+                    document.getElementById('outputCode').value = result.data;
+                    setProgress(100, "✅ 混淆成功！反爬代码已安全嵌入");
+                    log("🚀 全套多维度地狱重构式加严混淆成功。");
+                } else {
+                    document.getElementById('outputCode').value = "云端混淆抛出异常：\n" + result.error;
+                    setProgress(0, "失败");
+                    log(`❌ 后端处理异常：${result.error}`);
+                }
+            } catch (err) {
+                document.getElementById('outputCode').value = "通信失败：\n" + err.message;
+                setProgress(0, "网络异常");
+                log(`❌ 网络阻塞异常：${err.message}`);
+            }
+        }
+    </script>
+</body>
+</html>

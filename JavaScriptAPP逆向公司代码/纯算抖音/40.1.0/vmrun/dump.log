@@ -1,0 +1,46 @@
+[    0.0s] === init ===
+[   44.3s] === hooks ok ===
+[   45.3s] MAIN FRAME=0x107D91D0 dumped 32KB
+[   45.3s] M v3=0x3006A3C0 kind=1 ibc=0x30061EE0 cnt=3351
+[   45.3s] BC[first] holder=0x3006A3C8 bc=0x30061EE0 cnt?=0x3006A3A0 fixed8192
+[   45.3s] M v3=0x30061E60 kind=1 ibc=0x3004BF10 cnt=6
+[   45.6s] M v3=0x3007FCC0 kind=1 ibc=0x30079340 cnt=6
+[   45.7s] M v3=0x30088470 kind=1 ibc=0x300869E0 cnt=6
+[   45.7s] M v3=0x30088900 kind=1 ibc=0x300884F0 cnt=573
+[   46.4s] M v3=0x300BA6F0 kind=1 ibc=0x300B3C50 cnt=4095
+[   46.4s] M v3=0x300B3BD0 kind=1 ibc=0x300AD4F0 cnt=1898
+[   46.4s] M v3=0x300AA1E0 kind=1 ibc=0x300A9C20 cnt=713
+[   46.4s] M v3=0x300AB510 kind=1 ibc=0x300AA260 cnt=837
+[   46.4s] M v3=0x300C57A0 kind=1 ibc=0x300BFF00 cnt=8213
+[   46.4s] M v3=0x300AD470 kind=1 ibc=0x300AB590 cnt=1237
+[   55.3s] M v3=0x3026E780 kind=1 ibc=0x3025E0B0 cnt=34875
+[   55.4s] M v3=0x302BABA0 kind=1 ibc=0x302BA2E0 cnt=66187
+[   55.4s] M v3=0x302F0880 kind=1 ibc=0x302EFC00 cnt=84162
+[   55.4s] M v3=0x302F1A00 kind=1 ibc=0x302F0900 cnt=84430
+[   55.4s] M v3=0x302F43B0 kind=1 ibc=0x302F1A80 cnt=84795
+[   55.4s] M v3=0x3046BBB0 kind=1 ibc=0x30440840 cnt=198708
+[   55.4s] M v3=0x300A9BA0 kind=1 ibc=0x300A7A80 cnt=6
+[   55.5s] M v3=0x300BC650 kind=1 ibc=0x300BA770 cnt=6371
+[   55.6s] M v3=0x300BDC80 kind=1 ibc=0x300BC6D0 cnt=7031
+[   55.6s] M v3=0x3020A4B0 kind=1 ibc=0x301F7560 cnt=6
+[   55.6s] M v3=0x30229600 kind=1 ibc=0x302218A0 cnt=14378
+[   55.6s] M v3=0x30243210 kind=1 ibc=0x3023E030 cnt=24030
+[   55.6s] M v3=0x3030F470 kind=1 ibc=0x3030EFD0 cnt=94644
+[   55.6s] M v3=0x300BFE80 kind=1 ibc=0x300BDD00 cnt=7496
+[   57.7s] M v3=0x304C5BB0 kind=1 ibc=0x304B42B0 cnt=4267
+[   57.7s] M v3=0x304B4230 kind=1 ibc=0x304A7A90 cnt=6
+[   57.8s] M v3=0x304C7B10 kind=1 ibc=0x304C5C30 cnt=10263
+[   57.9s] M v3=0x304C9140 kind=1 ibc=0x304C7B90 cnt=10923
+[   57.9s] M v3=0x304CB340 kind=1 ibc=0x304C91C0 cnt=11388
+[   57.9s] M v3=0x30254C30 kind=1 ibc=0x30254100 cnt=31514
+[   57.9s] M v3=0x3025BB30 kind=1 ibc=0x302596B0 cnt=33314
+[   58.0s] === call done ret=1364 ===
+[   58.0s] OUT X-Argus: W7CXag==
+[   58.0s] OUT X-Gorgon: 840450050000a8113c67084f94cef7246c4f0001aeb958bdb64f
+[   58.0s] OUT X-Helios: la+jFsCsJTikOPC2FF8pltz6TItYZfGIZHQmVY12x6JCclUL
+[   58.0s] OUT X-Khronos: 1788325979
+[   58.0s] OUT X-Ladon: XwGvDw==
+[   58.0s] OUT X-Medusa: XLCXajAqvEAZKzj72nqVAJmGM5TFLgAN1HLO6ce9u/Ru5cjTPiaZOFI3AEoOGJZR
+[   58.0s] OUT X-Neptune: 4294967285|50:51:59
+[   58.0s] OUT X-Perseus: eaeeeHX0kyHkV4iVN3RViPE+Gax83qMEvhm0B89gi02xbMjxOIQ32MwELyqOthhQ
+[   58.0s] === END objs=32 ===

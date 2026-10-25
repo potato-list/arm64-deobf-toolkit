@@ -1,0 +1,821 @@
+[
+  {
+    "大类": "iphone",
+    "系列": "iphone-18-pro",
+    "SKU": "MJXN4ZA/A",
+    "商品标题": "iPhone18ProMax 256GB 黑色",
+    "尺寸/屏幕": "6_9inch",
+    "外观颜色": "black",
+    "配置/容量": "256gb",
+    "官方售价": "HK$11,499",
+    "现货状态": true
+  },
+  {
+    "大类": "iphone",
+    "系列": "iphone-18-pro",
+    "SKU": "MJXY4ZA/A",
+    "商品标题": "iPhone18 Pro Max 1TB 銀色",
+    "尺寸/屏幕": "6_9inch",
+    "外观颜色": "silver",
+    "配置/容量": "1tb",
+    "官方售价": "HK$16,799",
+    "现货状态": true
+  },
+  {
+    "大类": "iphone",
+    "系列": "iphone-18-pro",
+    "SKU": "MJRY4ZA/A",
+    "商品标题": "iPhone 18 Pro 1TB 黑色",
+    "尺寸/屏幕": "6_3inch",
+    "外观颜色": "black",
+    "配置/容量": "1tb",
+    "官方售价": "HK$15,799",
+    "现货状态": true
+  },
+  {
+    "大类": "iphone",
+    "系列": "iphone-18-pro",
+    "SKU": "MJY04ZA/A",
+    "商品标题": "iPhone 18 Pro Max 1TB 布根地紅色",
+    "尺寸/屏幕": "6_9inch",
+    "外观颜色": "burgundy",
+    "配置/容量": "1tb",
+    "官方售价": "HK$16,799",
+    "现货状态": true
+  },
+  {
+    "大类": "iphone",
+    "系列": "iphone-18-pro",
+    "SKU": "MJY44ZA/A",
+    "商品标题": "iPhone 18 Pro Max 2TB 布根地紅色",
+    "尺寸/屏幕": "6_9inch",
+    "外观颜色": "burgundy",
+    "配置/容量": "2tb",
+    "官方售价": "HK$21,999",
+    "现货状态": true
+  },
+  {
+    "大类": "iphone",
+    "系列": "iphone-18-pro",
+    "SKU": "MJXU4ZA/A",
+    "商品标题": "iPhone 18 Pro Max 512GB 銀色",
+    "尺寸/屏幕": "6_9inch",
+    "外观颜色": "silver",
+    "配置/容量": "512gb",
+    "官方售价": "HK$13,299",
+    "现货状态": true
+  },
+  {
+    "大类": "iphone",
+    "系列": "iphone-18-pro",
+    "SKU": "MJY14ZA/A",
+    "商品标题": "iPhone 18 Pro Max 1TB 冰川色",
+    "尺寸/屏幕": "6_9inch",
+    "外观颜色": "glacier",
+    "配置/容量": "1tb",
+    "官方售价": "HK$16,799",
+    "现货状态": true
+  },
+  {
+    "大类": "iphone",
+    "系列": "iphone-18-pro",
+    "SKU": "MJXX4ZA/A",
+    "商品标题": "iPhone 18 Pro Max 1TB 黑色",
+    "尺寸/屏幕": "6_9inch",
+    "外观颜色": "black",
+    "配置/容量": "1tb",
+    "官方售价": "HK$16,799",
+    "现货状态": true
+  },
+  {
+    "大类": "iphone",
+    "系列": "iphone-18-pro",
+    "SKU": "MJRR4ZA/A",
+    "商品标题": "iPhone 18 Pro 256GB 布根地紅色",
+    "尺寸/屏幕": "6_3inch",
+    "外观颜色": "burgundy",
+    "配置/容量": "256gb",
+    "官方售价": "HK$10,499",
+    "现货状态": true
+  },
+  {
+    "大类": "iphone",
+    "系列": "iphone-18-pro",
+    "SKU": "MJXP4ZA/A",
+    "商品标题": "iPhone 18 Pro Max 256GB 銀色",
+    "尺寸/屏幕": "6_9inch",
+    "外观颜色": "silver",
+    "配置/容量": "256gb",
+    "官方售价": "HK$11,499",
+    "现货状态": true
+  },
+  {
+    "大类": "iphone",
+    "系列": "iphone-18-pro",
+    "SKU": "MJY34ZA/A",
+    "商品标题": "iPhone 18 Pro Max 2TB 銀色",
+    "尺寸/屏幕": "6_9inch",
+    "外观颜色": "silver",
+    "配置/容量": "2tb",
+    "官方售价": "HK$21,999",
+    "现货状态": true
+  },
+  {
+    "大类": "iphone",
+    "系列": "iphone-18-pro",
+    "SKU": "MJXQ4ZA/A",
+    "商品标题": "iPhone 18 Pro Max 256GB 布根地紅色",
+    "尺寸/屏幕": "6_9inch",
+    "外观颜色": "burgundy",
+    "配置/容量": "256gb",
+    "官方售价": "HK$11,499",
+    "现货状态": true
+  },
+  {
+    "大类": "iphone",
+    "系列": "iphone-18-pro",
+    "SKU": "MJT24ZA/A",
+    "商品标题": "iPhone 18 Pro 1TB 冰川色",
+    "尺寸/屏幕": "6_3inch",
+    "外观颜色": "glacier",
+    "配置/容量": "1tb",
+    "官方售价": "HK$15,799",
+    "现货状态": true
+  },
+  {
+    "大类": "iphone",
+    "系列": "iphone-18-pro",
+    "SKU": "MJXT4ZA/A",
+    "商品标题": "iPhone 18 Pro Max 512GB 黑色",
+    "尺寸/屏幕": "6_9inch",
+    "外观颜色": "black",
+    "配置/容量": "512gb",
+    "官方售价": "HK$13,299",
+    "现货状态": true
+  },
+  {
+    "大类": "iphone",
+    "系列": "iphone-18-pro",
+    "SKU": "MJXV4ZA/A",
+    "商品标题": "iPhone 18 Pro Max 512GB 布根地紅色",
+    "尺寸/屏幕": "6_9inch",
+    "外观颜色": "burgundy",
+    "配置/容量": "512gb",
+    "官方售价": "HK$13,299",
+    "现货状态": true
+  },
+  {
+    "大类": "iphone",
+    "系列": "iphone-18-pro",
+    "SKU": "MJT04ZA/A",
+    "商品标题": "iPhone 18 Pro 1TB 銀色",
+    "尺寸/屏幕": "6_3inch",
+    "外观颜色": "silver",
+    "配置/容量": "1tb",
+    "官方售价": "HK$15,799",
+    "现货状态": true
+  },
+  {
+    "大类": "iphone",
+    "系列": "iphone-18-pro",
+    "SKU": "MJXR4ZA/A",
+    "商品标题": "iPhone 18 Pro Max 256GB 冰川色",
+    "尺寸/屏幕": "6_9inch",
+    "外观颜色": "glacier",
+    "配置/容量": "256gb",
+    "官方售价": "HK$11,499",
+    "现货状态": true
+  },
+  {
+    "大类": "iphone",
+    "系列": "iphone-18-pro",
+    "SKU": "MJRW4ZA/A",
+    "商品标题": "iPhone 18 Pro 512GB 布根地紅色",
+    "尺寸/屏幕": "6_3inch",
+    "外观颜色": "burgundy",
+    "配置/容量": "512gb",
+    "官方售价": "HK$12,299",
+    "现货状态": true
+  },
+  {
+    "大类": "iphone",
+    "系列": "iphone-18-pro",
+    "SKU": "MJT34ZA/A",
+    "商品标题": "iPhone 18 Pro 2TB 黑色",
+    "尺寸/屏幕": "6_3inch",
+    "外观颜色": "black",
+    "配置/容量": "2tb",
+    "官方售价": "HK$20,999",
+    "现货状态": true
+  },
+  {
+    "大类": "iphone",
+    "系列": "iphone-18-pro",
+    "SKU": "MJRU4ZA/A",
+    "商品标题": "iPhone 18 Pro 512GB 黑色",
+    "尺寸/屏幕": "6_3inch",
+    "外观颜色": "black",
+    "配置/容量": "512gb",
+    "官方售价": "HK$12,299",
+    "现货状态": true
+  },
+  {
+    "大类": "iphone",
+    "系列": "iphone-18-pro",
+    "SKU": "MJT14ZA/A",
+    "商品标题": "iPhone 18 Pro 1TB 布根地紅色",
+    "尺寸/屏幕": "6_3inch",
+    "外观颜色": "burgundy",
+    "配置/容量": "1tb",
+    "官方售价": "HK$15,799",
+    "现货状态": true
+  },
+  {
+    "大类": "iphone",
+    "系列": "iphone-18-pro",
+    "SKU": "MJY54ZA/A",
+    "商品标题": "iPhone 18 Pro Max 2TB 冰川色",
+    "尺寸/屏幕": "6_9inch",
+    "外观颜色": "glacier",
+    "配置/容量": "2tb",
+    "官方售价": "HK$21,999",
+    "现货状态": true
+  },
+  {
+    "大类": "iphone",
+    "系列": "iphone-18-pro",
+    "SKU": "MJT54ZA/A",
+    "商品标题": "iPhone 18 Pro 2TB 布根地紅色",
+    "尺寸/屏幕": "6_3inch",
+    "外观颜色": "burgundy",
+    "配置/容量": "2tb",
+    "官方售价": "HK$20,999",
+    "现货状态": true
+  },
+  {
+    "大类": "iphone",
+    "系列": "iphone-18-pro",
+    "SKU": "MJRQ4ZA/A",
+    "商品标题": "iPhone 18 Pro 256GB 銀色",
+    "尺寸/屏幕": "6_3inch",
+    "外观颜色": "silver",
+    "配置/容量": "256gb",
+    "官方售价": "HK$10,499",
+    "现货状态": true
+  },
+  {
+    "大类": "iphone",
+    "系列": "iphone-18-pro",
+    "SKU": "MJT44ZA/A",
+    "商品标题": "iPhone 18 Pro 2TB 銀色",
+    "尺寸/屏幕": "6_3inch",
+    "外观颜色": "silver",
+    "配置/容量": "2tb",
+    "官方售价": "HK$20,999",
+    "现货状态": true
+  },
+  {
+    "大类": "iphone",
+    "系列": "iphone-18-pro",
+    "SKU": "MJT64ZA/A",
+    "商品标题": "iPhone 18 Pro 2TB 冰川色",
+    "尺寸/屏幕": "6_3inch",
+    "外观颜色": "glacier",
+    "配置/容量": "2tb",
+    "官方售价": "HK$20,999",
+    "现货状态": true
+  },
+  {
+    "大类": "iphone",
+    "系列": "iphone-18-pro",
+    "SKU": "MJY24ZA/A",
+    "商品标题": "iPhone 18 Pro Max 2TB 黑色",
+    "尺寸/屏幕": "6_9inch",
+    "外观颜色": "black",
+    "配置/容量": "2tb",
+    "官方售价": "HK$21,999",
+    "现货状态": true
+  },
+  {
+    "大类": "iphone",
+    "系列": "iphone-18-pro",
+    "SKU": "MJRP4ZA/A",
+    "商品标题": "iPhone 18 Pro 256GB 黑色",
+    "尺寸/屏幕": "6_3inch",
+    "外观颜色": "black",
+    "配置/容量": "256gb",
+    "官方售价": "HK$10,499",
+    "现货状态": true
+  },
+  {
+    "大类": "iphone",
+    "系列": "iphone-18-pro",
+    "SKU": "MJRX4ZA/A",
+    "商品标题": "iPhone 18 Pro 512GB 冰川色",
+    "尺寸/屏幕": "6_3inch",
+    "外观颜色": "glacier",
+    "配置/容量": "512gb",
+    "官方售价": "HK$12,299",
+    "现货状态": true
+  },
+  {
+    "大类": "iphone",
+    "系列": "iphone-18-pro",
+    "SKU": "MJRV4ZA/A",
+    "商品标题": "iPhone 18 Pro 512GB 銀色",
+    "尺寸/屏幕": "6_3inch",
+    "外观颜色": "silver",
+    "配置/容量": "512gb",
+    "官方售价": "HK$12,299",
+    "现货状态": true
+  },
+  {
+    "大类": "iphone",
+    "系列": "iphone-18-pro",
+    "SKU": "MJXW4ZA/A",
+    "商品标题": "iPhone 18 Pro Max 512GB 冰川色",
+    "尺寸/屏幕": "6_9inch",
+    "外观颜色": "glacier",
+    "配置/容量": "512gb",
+    "官方售价": "HK$13,299",
+    "现货状态": true
+  },
+  {
+    "大类": "iphone",
+    "系列": "iphone-18-pro",
+    "SKU": "MJRT4ZA/A",
+    "商品标题": "iPhone 18 Pro 256GB 冰川色",
+    "尺寸/屏幕": "6_3inch",
+    "外观颜色": "glacier",
+    "配置/容量": "256gb",
+    "官方售价": "HK$10,499",
+    "现货状态": true
+  },
+  {
+    "大类": "iphone",
+    "系列": "iphone-16",
+    "SKU": "MYEW3ZA/A",
+    "商品标题": "iPhone 16 128GB 白色",
+    "尺寸/屏幕": "6_1inch",
+    "外观颜色": "white",
+    "配置/容量": "128gb",
+    "官方售价": "HK$6,999",
+    "现货状态": true
+  },
+  {
+    "大类": "iphone",
+    "系列": "iphone-16",
+    "SKU": "MYEY3ZA/A",
+    "商品标题": "iPhone 16 128GB 群青色",
+    "尺寸/屏幕": "6_1inch",
+    "外观颜色": "ultramarine",
+    "配置/容量": "128gb",
+    "官方售价": "HK$6,999",
+    "现货状态": true
+  },
+  {
+    "大类": "iphone",
+    "系列": "iphone-16",
+    "SKU": "MYEV3ZA/A",
+    "商品标题": "iPhone 16 128GB 黑色",
+    "尺寸/屏幕": "6_1inch",
+    "外观颜色": "black",
+    "配置/容量": "128gb",
+    "官方售价": "HK$6,999",
+    "现货状态": true
+  },
+  {
+    "大类": "iphone",
+    "系列": "iphone-16",
+    "SKU": "MYF03ZA/A",
+    "商品标题": "iPhone 16 128GB 湖水綠色",
+    "尺寸/屏幕": "6_1inch",
+    "外观颜色": "teal",
+    "配置/容量": "128gb",
+    "官方售价": "HK$6,999",
+    "现货状态": true
+  },
+  {
+    "大类": "iphone",
+    "系列": "iphone-16",
+    "SKU": "MYEX3ZA/A",
+    "商品标题": "iPhone 16 128GB 粉紅色",
+    "尺寸/屏幕": "6_1inch",
+    "外观颜色": "pink",
+    "配置/容量": "128gb",
+    "官方售价": "HK$6,999",
+    "现货状态": true
+  },
+  {
+    "大类": "iphone",
+    "系列": "iphone-duo",
+    "SKU": "MK2D4ZA/A",
+    "商品标题": "iPhone Duo 256GB 星光白色",
+    "尺寸/屏幕": null,
+    "外观颜色": "starwhite",
+    "配置/容量": "256gb",
+    "官方售价": "HK$17,499",
+    "现货状态": false
+  },
+  {
+    "大类": "iphone",
+    "系列": "iphone-duo",
+    "SKU": "MK2K4ZA/A",
+    "商品标题": "iPhone Duo 2TB 星光白色",
+    "尺寸/屏幕": null,
+    "外观颜色": "starwhite",
+    "配置/容量": "2tb",
+    "官方售价": "HK$27,999",
+    "现货状态": false
+  },
+  {
+    "大类": "iphone",
+    "系列": "iphone-duo",
+    "SKU": "MK2G4ZA/A",
+    "商品标题": "iPhone Duo 512GB 夜空色",
+    "尺寸/屏幕": null,
+    "外观颜色": "nightsky",
+    "配置/容量": "512gb",
+    "官方售价": "HK$19,299",
+    "现货状态": false
+  },
+  {
+    "大类": "iphone",
+    "系列": "iphone-duo",
+    "SKU": "MK2L4ZA/A",
+    "商品标题": "iPhone Duo 2TB 夜空色",
+    "尺寸/屏幕": null,
+    "外观颜色": "nightsky",
+    "配置/容量": "2tb",
+    "官方售价": "HK$27,999",
+    "现货状态": false
+  },
+  {
+    "大类": "iphone",
+    "系列": "iphone-duo",
+    "SKU": "MK2H4ZA/A",
+    "商品标题": "iPhone Duo 1TB 星光白色",
+    "尺寸/屏幕": null,
+    "外观颜色": "starwhite",
+    "配置/容量": "1tb",
+    "官方售价": "HK$22,799",
+    "现货状态": false
+  },
+  {
+    "大类": "iphone",
+    "系列": "iphone-duo",
+    "SKU": "MK2F4ZA/A",
+    "商品标题": "iPhone Duo 512GB 星光白色",
+    "尺寸/屏幕": null,
+    "外观颜色": "starwhite",
+    "配置/容量": "512gb",
+    "官方售价": "HK$19,299",
+    "现货状态": false
+  },
+  {
+    "大类": "iphone",
+    "系列": "iphone-duo",
+    "SKU": "MK2J4ZA/A",
+    "商品标题": "iPhone Duo 1TB 夜空色",
+    "尺寸/屏幕": null,
+    "外观颜色": "nightsky",
+    "配置/容量": "1tb",
+    "官方售价": "HK$22,799",
+    "现货状态": false
+  },
+  {
+    "大类": "iphone",
+    "系列": "iphone-duo",
+    "SKU": "MK2E4ZA/A",
+    "商品标题": "iPhone Duo 256GB 夜空色",
+    "尺寸/屏幕": null,
+    "外观颜色": "nightsky",
+    "配置/容量": "256gb",
+    "官方售价": "HK$17,499",
+    "现货状态": false
+  },
+  {
+    "大类": "iphone",
+    "系列": "iphone-17",
+    "SKU": "MG6K4ZA/A",
+    "商品标题": "iPhone 17 256GB 白色",
+    "尺寸/屏幕": null,
+    "外观颜色": "white",
+    "配置/容量": "256gb",
+    "官方售价": "HK$7,799",
+    "现货状态": true
+  },
+  {
+    "大类": "iphone",
+    "系列": "iphone-17",
+    "SKU": "MG6L4ZA/A",
+    "商品标题": "iPhone 17 256GB 霧藍色",
+    "尺寸/屏幕": null,
+    "外观颜色": "mistblue",
+    "配置/容量": "256gb",
+    "官方售价": "HK$7,799",
+    "现货状态": true
+  },
+  {
+    "大类": "iphone",
+    "系列": "iphone-17",
+    "SKU": "MG6T4ZA/A",
+    "商品标题": "iPhone 17 512GB 霧藍色",
+    "尺寸/屏幕": null,
+    "外观颜色": "mistblue",
+    "配置/容量": "512gb",
+    "官方售价": "HK$9,599",
+    "现货状态": true
+  },
+  {
+    "大类": "iphone",
+    "系列": "iphone-17",
+    "SKU": "MG6N4ZA/A",
+    "商品标题": "iPhone 17 256GB 鼠尾草綠色",
+    "尺寸/屏幕": null,
+    "外观颜色": "sage",
+    "配置/容量": "256gb",
+    "官方售价": "HK$7,799",
+    "现货状态": true
+  },
+  {
+    "大类": "iphone",
+    "系列": "iphone-17",
+    "SKU": "MG6V4ZA/A",
+    "商品标题": "iPhone 17 512GB 鼠尾草綠色",
+    "尺寸/屏幕": null,
+    "外观颜色": "sage",
+    "配置/容量": "512gb",
+    "官方售价": "HK$9,599",
+    "现货状态": true
+  },
+  {
+    "大类": "iphone",
+    "系列": "iphone-17",
+    "SKU": "MG6Q4ZA/A",
+    "商品标题": "iPhone 17 512GB 白色",
+    "尺寸/屏幕": null,
+    "外观颜色": "white",
+    "配置/容量": "512gb",
+    "官方售价": "HK$9,599",
+    "现货状态": true
+  },
+  {
+    "大类": "iphone",
+    "系列": "iphone-17",
+    "SKU": "MG6U4ZA/A",
+    "商品标题": "iPhone 17 512GB 薰衣草紫色",
+    "尺寸/屏幕": null,
+    "外观颜色": "lavender",
+    "配置/容量": "512gb",
+    "官方售价": "HK$9,599",
+    "现货状态": true
+  },
+  {
+    "大类": "iphone",
+    "系列": "iphone-17",
+    "SKU": "MG6J4ZA/A",
+    "商品标题": "iPhone 17 256GB 黑色",
+    "尺寸/屏幕": null,
+    "外观颜色": "black",
+    "配置/容量": "256gb",
+    "官方售价": "HK$7,799",
+    "现货状态": true
+  },
+  {
+    "大类": "iphone",
+    "系列": "iphone-17",
+    "SKU": "MG6M4ZA/A",
+    "商品标题": "iPhone 17 256GB 薰衣草紫色",
+    "尺寸/屏幕": null,
+    "外观颜色": "lavender",
+    "配置/容量": "256gb",
+    "官方售价": "HK$7,799",
+    "现货状态": true
+  },
+  {
+    "大类": "iphone",
+    "系列": "iphone-17",
+    "SKU": "MG6P4ZA/A",
+    "商品标题": "iPhone 17 512GB 黑色",
+    "尺寸/屏幕": null,
+    "外观颜色": "black",
+    "配置/容量": "512gb",
+    "官方售价": "HK$9,599",
+    "现货状态": true
+  },
+  {
+    "大类": "iphone",
+    "系列": "iphone-air",
+    "SKU": "MG2Y4ZA/A",
+    "商品标题": "iPhone Air 1TB 淺金色",
+    "尺寸/屏幕": null,
+    "外观颜色": "lightgold",
+    "配置/容量": "1tb",
+    "官方售价": "HK$14,799",
+    "现货状态": true
+  },
+  {
+    "大类": "iphone",
+    "系列": "iphone-air",
+    "SKU": "MG2P4ZA/A",
+    "商品标题": "iPhone Air 256GB 天藍色",
+    "尺寸/屏幕": null,
+    "外观颜色": "skyblue",
+    "配置/容量": "256gb",
+    "官方售价": "HK$9,499",
+    "现货状态": true
+  },
+  {
+    "大类": "iphone",
+    "系列": "iphone-air",
+    "SKU": "MG2M4ZA/A",
+    "商品标题": "iPhone Air 256GB 浮雲白色",
+    "尺寸/屏幕": null,
+    "外观颜色": "cloudwhite",
+    "配置/容量": "256gb",
+    "官方售价": "HK$9,499",
+    "现货状态": true
+  },
+  {
+    "大类": "iphone",
+    "系列": "iphone-air",
+    "SKU": "MG2U4ZA/A",
+    "商品标题": "iPhone Air 512GB 淺金色",
+    "尺寸/屏幕": null,
+    "外观颜色": "lightgold",
+    "配置/容量": "512gb",
+    "官方售价": "HK$11,299",
+    "现货状态": true
+  },
+  {
+    "大类": "iphone",
+    "系列": "iphone-air",
+    "SKU": "MG304ZA/A",
+    "商品标题": "iPhone Air 1TB 天藍色",
+    "尺寸/屏幕": null,
+    "外观颜色": "skyblue",
+    "配置/容量": "1tb",
+    "官方售价": "HK$14,799",
+    "现货状态": true
+  },
+  {
+    "大类": "iphone",
+    "系列": "iphone-air",
+    "SKU": "MG2N4ZA/A",
+    "商品标题": "iPhone Air 256GB 淺金色",
+    "尺寸/屏幕": null,
+    "外观颜色": "lightgold",
+    "配置/容量": "256gb",
+    "官方售价": "HK$9,499",
+    "现货状态": true
+  },
+  {
+    "大类": "iphone",
+    "系列": "iphone-air",
+    "SKU": "MG2Q4ZA/A",
+    "商品标题": "iPhone Air 512GB 太空黑",
+    "尺寸/屏幕": null,
+    "外观颜色": "spaceblack",
+    "配置/容量": "512gb",
+    "官方售价": "HK$11,299",
+    "现货状态": true
+  },
+  {
+    "大类": "iphone",
+    "系列": "iphone-air",
+    "SKU": "MG2T4ZA/A",
+    "商品标题": "iPhone Air 512GB 浮雲白色",
+    "尺寸/屏幕": null,
+    "外观颜色": "cloudwhite",
+    "配置/容量": "512gb",
+    "官方售价": "HK$11,299",
+    "现货状态": true
+  },
+  {
+    "大类": "iphone",
+    "系列": "iphone-air",
+    "SKU": "MG2V4ZA/A",
+    "商品标题": "iPhone Air 512GB 天藍色",
+    "尺寸/屏幕": null,
+    "外观颜色": "skyblue",
+    "配置/容量": "512gb",
+    "官方售价": "HK$11,299",
+    "现货状态": true
+  },
+  {
+    "大类": "iphone",
+    "系列": "iphone-air",
+    "SKU": "MG2X4ZA/A",
+    "商品标题": "iPhone Air 1TB 浮雲白色",
+    "尺寸/屏幕": null,
+    "外观颜色": "cloudwhite",
+    "配置/容量": "1tb",
+    "官方售价": "HK$14,799",
+    "现货状态": true
+  },
+  {
+    "大类": "iphone",
+    "系列": "iphone-air",
+    "SKU": "MG2L4ZA/A",
+    "商品标题": "iPhone Air 256GB 太空黑",
+    "尺寸/屏幕": null,
+    "外观颜色": "spaceblack",
+    "配置/容量": "256gb",
+    "官方售价": "HK$9,499",
+    "现货状态": true
+  },
+  {
+    "大类": "iphone",
+    "系列": "iphone-air",
+    "SKU": "MG2W4ZA/A",
+    "商品标题": "iPhone Air 1TB 太空黑",
+    "尺寸/屏幕": null,
+    "外观颜色": "spaceblack",
+    "配置/容量": "1tb",
+    "官方售价": "HK$14,799",
+    "现货状态": true
+  },
+  {
+    "大类": "iphone",
+    "系列": "iphone-17e",
+    "SKU": "MHRV4ZA/A",
+    "商品标题": "iPhone 17e 256GB 黑色",
+    "尺寸/屏幕": null,
+    "外观颜色": "black",
+    "配置/容量": "256gb",
+    "官方售价": "HK$5,999",
+    "现货状态": true
+  },
+  {
+    "大类": "iphone",
+    "系列": "iphone-17e",
+    "SKU": "MHU34ZA/A",
+    "商品标题": "iPhone 17e 512GB 淺粉紅色",
+    "尺寸/屏幕": null,
+    "外观颜色": "soft_pink",
+    "配置/容量": "512gb",
+    "官方售价": "HK$7,799",
+    "现货状态": true
+  },
+  {
+    "大类": "iphone",
+    "系列": "iphone-17e",
+    "SKU": "MHRX4ZA/A",
+    "商品标题": "iPhone 17e 256GB 淺粉紅色",
+    "尺寸/屏幕": null,
+    "外观颜色": "soft_pink",
+    "配置/容量": "256gb",
+    "官方售价": "HK$5,999",
+    "现货状态": true
+  },
+  {
+    "大类": "iphone",
+    "系列": "iphone-17e",
+    "SKU": "MHU04ZA/A",
+    "商品标题": "iPhone 17e 512GB 白色",
+    "尺寸/屏幕": null,
+    "外观颜色": "white",
+    "配置/容量": "512gb",
+    "官方售价": "HK$7,799",
+    "现货状态": true
+  },
+  {
+    "大类": "iphone",
+    "系列": "iphone-17e",
+    "SKU": "MHRW4ZA/A",
+    "商品标题": "iPhone 17e 256GB 白色",
+    "尺寸/屏幕": null,
+    "外观颜色": "white",
+    "配置/容量": "256gb",
+    "官方售价": "HK$5,999",
+    "现货状态": true
+  },
+  {
+    "大类": "iphone",
+    "系列": "iphone-17e",
+    "SKU": "MHRY4ZA/A",
+    "商品标题": "iPhone 17e 512GB 黑色",
+    "尺寸/屏幕": null,
+    "外观颜色": "black",
+    "配置/容量": "512gb",
+    "官方售价": "HK$7,799",
+    "现货状态": true
+  }
+]
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,17 @@
+﻿=== LIVE 镜像加载 (14 regions) frame=0x107D91D0 bc=0x30061EE0 ===
+CFRunner 就绪 (shims=381)
+方法表填充: 28 条
+M1 objs 加载: 32 条
+halted=True pc=0 insns=122
+CF 调用次数: 27
+native 日志: {'op22': 2, 'ptr_native': 3}
+--- output 0 headers ---
+--- 对比 ---
+MISS   X-Argus
+MISS   X-Gorgon
+MISS   X-Helios
+MISS   X-Khronos
+MISS   X-Ladon
+MISS   X-Medusa
+MISS   X-Neptune
+MISS   X-Perseus

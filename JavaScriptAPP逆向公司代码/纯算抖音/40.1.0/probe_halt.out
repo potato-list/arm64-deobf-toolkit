@@ -1,0 +1,42 @@
+﻿[EXC] ptr_native/live pc=506 mo=0x30045DE0: InterpError("CF 0x2D20E0 ptr_native/live: unimplemented 'udf #0' @0x48000DF0")
+Traceback (most recent call last):
+  File "E:\爬虫代码\爬虫代码\爬虫代码包\纯算抖音\40.1.0\xperseus_pure.py", line 2292, in _prim_native_call
+    self._dispatch_by_mo(mo, "ptr_native/live")
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\爬虫代码\爬虫代码\爬虫代码包\纯算抖音\40.1.0\xperseus_pure.py", line 1061, in _dispatch_by_mo
+    self._m0_call(cf, mo, tag)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "E:\爬虫代码\爬虫代码\爬虫代码包\纯算抖音\40.1.0\xperseus_pure.py", line 1169, in _m0_call
+    runner.run_cf(cf, tag)
+    ~~~~~~~~~~~~~^^^^^^^^^
+  File "E:\爬虫代码\爬虫代码\爬虫代码包\纯算抖音\40.1.0\cf_live.py", line 246, in run_cf
+    raise type(e)("CF 0x%X %s: %s" % (cf, tag, e)) from None
+arm_interp.InterpError: CF 0x2D20E0 ptr_native/live: unimplemented 'udf #0' @0x48000DF0
+
+[EXC] ptr_native/live pc=554 mo=0x30046390: InterpError("CF 0x2D25AC ptr_native/live: unimplemented float 'fcvtpu' @0x2D14C4")
+Traceback (most recent call last):
+  File "E:\爬虫代码\爬虫代码\爬虫代码包\纯算抖音\40.1.0\xperseus_pure.py", line 2292, in _prim_native_call
+    self._dispatch_by_mo(mo, "ptr_native/live")
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\爬虫代码\爬虫代码\爬虫代码包\纯算抖音\40.1.0\xperseus_pure.py", line 1061, in _dispatch_by_mo
+    self._m0_call(cf, mo, tag)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "E:\爬虫代码\爬虫代码\爬虫代码包\纯算抖音\40.1.0\xperseus_pure.py", line 1169, in _m0_call
+    runner.run_cf(cf, tag)
+    ~~~~~~~~~~~~~^^^^^^^^^
+  File "E:\爬虫代码\爬虫代码\爬虫代码包\纯算抖音\40.1.0\cf_live.py", line 246, in run_cf
+    raise type(e)("CF 0x%X %s: %s" % (cf, tag, e)) from None
+arm_interp.InterpError: CF 0x2D25AC ptr_native/live: unimplemented float 'fcvtpu' @0x2D14C4
+
+halted=True pc=0 insns=122
+trace len=122
+--- 全部 pc 序列 ---
+0:0x17 1:0x8D 2:0x2C 3:0x2C 4:0x2C 5:0x2C 6:0x2C 7:0x2C 8:0x2C 9:0x2C 10:0x153 14:0x65 15:0x65 16:0x2C3 21:0x65 22:0x65 23:0x8D 24:0x8D 25:0x267 29:0x7D 30:0x99 31:0x99 32:0x3C 33:0x8D 34:0x313 37:0x7D 38:0x9 39:0x2C 40:0x8D 41:0x7D 42:0x267 46:0x2C 47:0x2C 48:0x17 49:0x2C 50:0xC8 53:0x49 54:0x49 55:0x215 58:0x215 61:0x283 64:0x16 65:0x50 66:0x3 67:0x2C 68:0x2C 69:0x2C 70:0x2C 71:0x283 74:0x63 75:0x159 78:0x22E 81:0x199 107:0x16 108:0x63 205:0x3E 206:0x17 207:0x26C 210:0x2AF 213:0x7D 214:0x34 215:0x63 485:0x8D 486:0x17 487:0x49 488:0x49 489:0x215 492:0x64 493:0x65 494:0x65 495:0x99 496:0x3C 497:0x1CD 501:0x16 502:0x17 503:0x270 507:0x1A2 511:0x3E 512:0x1AD 515:0x16 516:0x26C 519:0x17 520:0x50 521:0x16 522:0x17 523:0x292 527:0x292 531:0x292 535:0x26C 538:0x292 542:0x292 546:0x26C 549:0x17 550:0x15E 555:0x26C 558:0x26C 561:0x292 565:0x7D 566:0x4D 567:0x19 657:0x17 658:0x16 659:0x17 660:0x16 661:0x17 662:0x16 663:0x3E 664:0x2A3 668:0x3E 669:0x99 670:0x3E 671:0x1D2 675:0x1BD 680:0x7D 681:0x7D 682:0x7D 683:0x7D 684:0x7D 685:0x7D 686:0x7D 687:0x120 690:0xBD
+--- native 日志 ---
+('op22/replay', 64, 2)
+('ptr_native/replay', 77, 3)
+('ptr_native/replay', 80, 2)
+('op22/replay', 107, 4)
+('ptr_native/replay', 209, 4)
+('ptr_native/live', 5, 'Traceback (most recent call last):\n  File "E:\\爬虫代码\\爬虫代码\\爬虫代码包\\纯算抖音\\40.1.0\\xperseus_pure.py", line 2292, in _prim_native_call\n    self._dispatch_by_mo(mo, "ptr_native/live")\n    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^\n  File "E:\\爬虫代码\\爬虫代码\\爬虫代码包\\纯算抖音\\40.1.0\\xperseus_pure.py", line 1061, in _dispatch_by_mo\n    self._m0_call(cf, mo, tag)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^\n  File "E:\\爬虫代码\\爬虫代码\\爬虫代码包\\纯算抖音\\40.1.0\\xperseus_pure.py", line 1169, in _m0_call\n    runner.run_cf(cf, tag)\n    ~~~~~~~~~~~~~^^^^^^^^^\n  File "E:\\爬虫代码\\爬虫代码\\爬虫代码包\\纯算抖音\\40.1.0\\cf_live.py", line 246, in run_cf\n    raise type(e)("CF 0x%X %s: %s" % (cf, tag, e)) from None\narm_interp.InterpError: CF 0x2D20E0 ptr_native/live: unimplemented \'udf #0\' @0x48000DF0\n', 805592544, 0, 'EXC: InterpError("CF 0x2D20E0 ptr_native/live: unimplemented \'udf #0\' @0x48000DF0")')
+('ptr_native/live', 12, 'Traceback (most recent call last):\n  File "E:\\爬虫代码\\爬虫代码\\爬虫代码包\\纯算抖音\\40.1.0\\xperseus_pure.py", line 2292, in _prim_native_call\n    self._dispatch_by_mo(mo, "ptr_native/live")\n    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^\n  File "E:\\爬虫代码\\爬虫代码\\爬虫代码包\\纯算抖音\\40.1.0\\xperseus_pure.py", line 1061, in _dispatch_by_mo\n    self._m0_call(cf, mo, tag)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^\n  File "E:\\爬虫代码\\爬虫代码\\爬虫代码包\\纯算抖音\\40.1.0\\xperseus_pure.py", line 1169, in _m0_call\n    runner.run_cf(cf, tag)\n    ~~~~~~~~~~~~~^^^^^^^^^\n  File "E:\\爬虫代码\\爬虫代码\\爬虫代码包\\纯算抖音\\40.1.0\\cf_live.py", line 246, in run_cf\n    raise type(e)("CF 0x%X %s: %s" % (cf, tag, e)) from None\narm_interp.InterpError: CF 0x2D25AC ptr_native/live: unimplemented float \'fcvtpu\' @0x2D14C4\n', 805594000, 0, 'EXC: InterpError("CF 0x2D25AC ptr_native/live: unimplemented float \'fcvtpu\' @0x2D14C4")')

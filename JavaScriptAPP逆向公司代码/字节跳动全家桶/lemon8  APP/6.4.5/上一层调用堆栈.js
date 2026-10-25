@@ -1,0 +1,260 @@
+// 等待模块加载完成，再获取地址（解决找不到 so 的问题）
+setImmediate(function () {
+    console.log("[*] 开始 Hook 小荷健康 metasec 函数指针...");
+
+    // 延时等待 SO 加载
+    setTimeout(function () {
+        try {
+            const so = Process.findModuleByName("libsscronet.so");
+
+            if (!so) {
+                console.error("[-] 未找到 libsscronet.so");
+                Process.enumerateModules().forEach(m => {
+                    console.log("    " + m.name);
+                });
+                return;
+            }
+
+            console.log("[+] 找到 libsscronet.so，基址：" + so.base);
+
+            // ===================== 所有要监控的偏移量 =====================
+            const offsets = [
+0x51E678,
+0x51E679,
+0x51E67A,
+0x51E67B,
+0x51E67C,
+0x51E67D,
+0x51E67E,
+0x51E67F,
+0x51E680,
+0x51E681,
+0x51E682,
+0x51E683,
+0x51E684,
+0x51E685,
+0x51E686,
+0x51E687,
+0x51E688,
+0x51E689,
+0x51E68A,
+0x51E68B,
+0x51E68C,
+0x51E68D,
+0x51E68E,
+0x51E68F,
+0x51E690,
+0x51E698,
+0x51E6A0,
+0x51E6A8,
+0x51E6B0,
+0x51E6B8,
+0x51E6C0,
+0x51E6C1,
+0x51E6C2,
+0x51E6C3,
+0x51E6C4,
+0x51E6C5,
+0x51E6C6,
+0x51E6C7,
+0x51E6C8,
+0x51E6C9,
+0x51E6CA,
+0x51E6CB,
+0x51E6CC,
+0x51E6CD,
+0x51E6CE,
+0x51E6CF,
+0x51E6D0,
+0x51E6D1,
+0x51E6D2,
+0x51E6D3,
+0x51E6D4,
+0x51E6D5,
+0x51E6D6,
+0x51E6D7,
+0x51E6D8,
+0x51E6D9,
+0x51E6DA,
+0x51E6DB,
+0x51E6DC,
+0x51E6DD,
+0x51E6DE,
+0x51E6DF,
+0x51E6E0,
+0x51E6E1,
+0x51E6E2,
+0x51E6E3,
+0x51E6E4,
+0x51E6E5,
+0x51E6E6,
+0x51E6E7,
+0x51E6E8,
+0x51E6E9,
+0x51E6EA,
+0x51E6EB,
+0x51E6EC,
+0x51E6ED,
+0x51E6EE,
+0x51E6EF,
+0x51E6F0,
+0x51E6F1,
+0x51E6F2,
+0x51E6F3,
+0x51E6F4,
+0x51E6F5,
+0x51E6F6,
+0x51E6F7,
+0x51E6F8,
+0x51E700,
+0x51E701,
+0x51E702,
+0x51E703,
+0x51E704,
+0x51E705,
+0x51E706,
+0x51E707,
+0x51E708,
+0x51E709,
+0x51E70A,
+0x51E70B,
+0x51E70C,
+0x51E70D,
+0x51E70E,
+0x51E70F,
+0x51E710,
+0x51E711,
+0x51E712,
+0x51E713,
+0x51E714,
+0x51E715,
+0x51E716,
+0x51E717,
+0x51E718,
+0x51E719,
+0x51E71A,
+0x51E71B,
+0x51E71C,
+0x51E71D,
+0x51E71E,
+0x51E71F,
+0x51E720,
+0x51E721,
+0x51E722,
+0x51E723,
+0x51E724,
+0x51E725,
+0x51E726,
+0x51E727,
+0x51E728,
+0x51E729,
+0x51E72A,
+0x51E72B,
+0x51E72C,
+0x51E72D,
+0x51E72E,
+0x51E72F,
+0x51E730,
+0x51E731,
+0x51E732,
+0x51E733,
+0x51E734,
+0x51E735,
+0x51E736,
+0x51E737,
+0x51E738,
+0x51E739,
+0x51E73A,
+0x51E73B,
+0x51E73C,
+0x51E73D,
+0x51E73E,
+0x51E73F,
+0x51E740,
+0x51E741,
+0x51E742,
+0x51E743,
+0x51E744,
+0x51E745,
+0x51E746,
+0x51E747,
+0x51E748,
+0x51E749,
+0x51E74A,
+0x51E74B,
+0x51E74C,
+0x51E74D,
+0x51E74E,
+0x51E74F,
+0x51E750,
+0x51E751,
+0x51E752,
+0x51E753,
+0x51E754,
+0x51E755,
+0x51E756,
+0x51E757,
+0x51E758,
+0x51E759,
+0x51E75A,
+0x51E75B,
+0x51E75C,
+0x51E75D,
+0x51E75E,
+0x51E75F,
+0x51E760,
+0x51E768,
+0x51E770,
+0x51E778,
+0x51E780,
+0x51E788,
+0x51E790,
+0x51E798,
+0x51E7A0,
+0x51E7A8,
+0x51E7B0,
+0x51E7B8,
+0x51E7C0,
+0x51E7C8,
+0x51E7D0,
+0x51E7D8,
+0x51E7E0,
+            ];
+
+            // 批量生成指针
+            const pointerList = offsets.map(offset => ({
+                name: "qword_" + offset.toString(16).toUpperCase(),
+                ptr: so.base.add(offset)
+            }));
+
+            console.log("[+] 总共加载监控指针数量：" + pointerList.length);
+
+            // 轮询所有指针
+            setInterval(() => {
+                pointerList.forEach(item => {
+                    try {
+                        const func = item.ptr.readPointer();
+                        if (func.isNull()) return;
+
+                        const mod = Process.findModuleByAddress(func);
+                        if (!mod) return;
+
+                        console.log("\n[✅ 成功定位 " + item.name + " 对应的加密函数]");
+                        console.log("SO 名称：", mod.name);
+                        console.log("函数绝对地址：", func);
+                        console.log("函数相对偏移：", "0x" + func.sub(mod.base).toString(16));
+                    } catch (e) { }
+                });
+            }, 1000);
+
+        } catch (e) {
+            console.error("[-] 初始化失败：", e);
+        }
+    }, 3000);
+});
+
+
+// frida -Uf com.bd.nproject -l 上一层调用堆栈.js
+
+
+

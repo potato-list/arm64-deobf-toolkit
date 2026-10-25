@@ -1,0 +1,23 @@
+{
+  "headers": {
+    "content-type": "application/json",
+    "accept": "application/json",
+    "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36",
+    "referer": "https://www.apple.com/hk-zh/shop/buy-iphone/iphone-18-pro/6.9-%E5%90%8B%E9%A1%AF%E7%A4%BA%E5%99%A8-512gb-%E9%8A%80%E8%89%B2"
+  },
+  "cookies": {
+    "ac_bnd": "9",
+    "s_fid": "3A3760582EE853E8-302DEC3A6F8EE76F",
+    "s_cc": "true",
+    "s_vi": "[CS]v1|355DB1A9915D8961-60001F6002714809[CE]",
+    "as_dc": "ucp6",
+    "shld_bt_m": "IXzlYDm_wEI6LC1mW-jAoQ|1790672755|yz-K4y-RPGVie_ssn_80Aw|9OuaUraW475XNtEgSikbbW5ticU",
+    "geo": "CN, path=/",
+    "as_sfa": "Mnxoay16aHxoay16aHx8emhfSEt8Y29uc3VtZXJ8aW50ZXJuZXR8MHwwfDE",
+    "shld_bt_ck": "YcP2gb5GGejyBvF_6qp4OA|1790672764|5Ha2A3ooQkbS0uIOeyKWbIYnJur21_qI1F43Kh-HVW-ETKcXuvmS_ZDbFiu1XCSVwTBxMJCVVip_nNYWyjRJnH3sCUGigfl42cQMskxYmQ1pHaXWWaj0y0oiBcxltGlQopryBdnEPzSZ1N3TcrtzGsGT2_6crZy7JqCYyp9pEUpV2dZ3UnRsNC4PY92HQJvs77A5grZukSXDW7Mjz95uhZXyet_OBFD7HvMxqHXelh2zcPom5hJ9AqWq-dL1MF42sP2UAzgnkOaju2BlJTdzr_FSACeSs78ImJbrT8chKvuiip3Q8ndYHOXDi1TwZWmiZozlegElQdMr3fQvEstkOfzdnOuQYMz_Vl1c3S0r7kvI3ADYo563cGklSDx9IGjQln-PyTpQJ9BG5ti-qK0Snpk2vBZ5wxjvdHuCG_Yn6paQbzWdwzLykSccygbXkILoMvWGxW58ZKIFlmw9f6xBfgGDWD_doyq2byV09diRJc_Ch1fcVq-XuP71Inm4sO8kSf8b29hcQILE-tYW63ns3w|oLn6pJh1g93iguQZJ3gLF2fW6ig",
+    "s_sq": "%5B%5BB%5D%5D",
+    "as_atb": "1.0|MjAyNi0wOS0yOSAxMjozMjoxOA|ec7d7e383ce0686ffd751b657ba574ad1b262960"
+  },
+  "raw_cookie_string": "ac_bnd=9; s_fid=3A3760582EE853E8-302DEC3A6F8EE76F; s_cc=true; s_vi=[CS]v1|355DB1A9915D8961-60001F6002714809[CE]; as_dc=ucp6; shld_bt_m=IXzlYDm_wEI6LC1mW-jAoQ|1790672755|yz-K4y-RPGVie_ssn_80Aw|9OuaUraW475XNtEgSikbbW5ticU; geo=CN, path=/; as_sfa=Mnxoay16aHxoay16aHx8emhfSEt8Y29uc3VtZXJ8aW50ZXJuZXR8MHwwfDE; shld_bt_ck=YcP2gb5GGejyBvF_6qp4OA|1790672764|5Ha2A3ooQkbS0uIOeyKWbIYnJur21_qI1F43Kh-HVW-ETKcXuvmS_ZDbFiu1XCSVwTBxMJCVVip_nNYWyjRJnH3sCUGigfl42cQMskxYmQ1pHaXWWaj0y0oiBcxltGlQopryBdnEPzSZ1N3TcrtzGsGT2_6crZy7JqCYyp9pEUpV2dZ3UnRsNC4PY92HQJvs77A5grZukSXDW7Mjz95uhZXyet_OBFD7HvMxqHXelh2zcPom5hJ9AqWq-dL1MF42sP2UAzgnkOaju2BlJTdzr_FSACeSs78ImJbrT8chKvuiip3Q8ndYHOXDi1TwZWmiZozlegElQdMr3fQvEstkOfzdnOuQYMz_Vl1c3S0r7kvI3ADYo563cGklSDx9IGjQln-PyTpQJ9BG5ti-qK0Snpk2vBZ5wxjvdHuCG_Yn6paQbzWdwzLykSccygbXkILoMvWGxW58ZKIFlmw9f6xBfgGDWD_doyq2byV09diRJc_Ch1fcVq-XuP71Inm4sO8kSf8b29hcQILE-tYW63ns3w|oLn6pJh1g93iguQZJ3gLF2fW6ig; s_sq=%5B%5BB%5D%5D; as_atb=1.0|MjAyNi0wOS0yOSAxMjozMjoxOA|ec7d7e383ce0686ffd751b657ba574ad1b262960",
+  "captured_url": "/hk-zh/shop/updateSEO?m=%7B%22product%22%3A%22MJXU4ZA%2FA%22%2C%22refererUrl%22%3A%22https%3A%2F%2Fwww.apple.com%2Fhk-zh%2Fshop%2Fbuy-iphone%2Fiphone-18-pro%2F6.9-%25E5%2590%258B%25E9%25A1%25AF%25E7%25A4%25BA%25E5%2599%25A8-512gb-%25E9%258A%2580%25E8%2589%25B2%22%7D"
+}
