@@ -1,0 +1,29 @@
+# IDE 与编辑器
+.idea/
+.vscode/
+
+# Python 缓存与虚拟环境
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# JavaScript 依赖
+node_modules/
+
+# macOS 压缩包垃圾
+__MACOSX/
+.DS_Store
+
+# 运行日志
+*.log
+日志.txt
+
+# 切片分析输出
+切片分析/
+
+# 物理还原与 Patch 输出
+*_unsplit*.so
+*.so.map.json
+*.so.report.txt
+*_patch_report.txt
