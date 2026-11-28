@@ -1,0 +1,180 @@
+import os
+import re
+import struct
+import logging
+import pyparsing
+
+if not hasattr(pyparsing, "operatorPrecedence"):
+    pyparsing.operatorPrecedence = pyparsing.infixNotation
+
+logging.getLogger("asmblock").setLevel(logging.ERROR)
+
+from miasm.analysis.binary import Container
+from miasm.analysis.machine import Machine
+from miasm.core.locationdb import LocationDB
+from funcEngine import FuncExecutionEngine, load_elf_info
+
+
+def encode_arm64_b(src_addr: int, dst_addr: int) -> bytes:
+    offset = dst_addr - src_addr
+    if offset % 4 != 0:
+        raise ValueError(f"跳转偏移未4字节对齐: 0x{src_addr:x} -> 0x{dst_addr:x}")
+    if not (-0x8000000 <= offset < 0x8000000):
+        raise ValueError(f"跳转距离超出 ±128MB: 0x{src_addr:x} -> 0x{dst_addr:x}")
+    imm26 = (offset >> 2) & 0x03FFFFFF
+    return struct.pack("<I", 0x14000000 | imm26)
+
+
+def encode_arm64_nop() -> bytes:
+    return struct.pack("<I", 0xD503201F)
+
+
+def parse_pt_load(data: bytes):
+    if data[:4] != b"\x7fELF" or data[4] != 2:
+        raise ValueError("不是有效的 ELF64 文件")
+    e_phoff = struct.unpack_from("<Q", data, 32)[0]
+    e_phentsize, e_phnum = struct.unpack_from("<HH", data, 54)
+    segs = []
+    for i in range(e_phnum):
+        off = e_phoff + i * e_phentsize
+        p_type, _, p_offset, p_vaddr, _, p_filesz, _, _ = struct.unpack_from("<IIQQQQQQ", data, off)
+        if p_type == 1:
+            segs.append((p_vaddr, p_offset, p_filesz))
+    return segs
+
+
+def vaddr_to_file_offset(vaddr: int, load_segs):
+    for seg_vaddr, seg_off, seg_filesz in load_segs:
+        if seg_vaddr <= vaddr < seg_vaddr + seg_filesz:
+            return seg_off + (vaddr - seg_vaddr)
+    return None
+
+
+def load_tasks_from_txt(txt_path: str):
+    """
+    自动识别 br_funcs.txt 中的两种格式：
+    1. 纯函数地址: 0x58770                     -> 加入待分析函数列表
+    2. 已解出跳转: 0xcf2f4 (BR)  --->  0xcf2f8 -> 直接加入待 Patch 字典
+    """
+    target_funcs = []
+    direct_jumps = {}
+
+    if not os.path.exists(txt_path):
+        return target_funcs, direct_jumps
+
+    with open(txt_path, "r", encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line or line.startswith("#"):
+                continue
+
+            # 格式 2: 0xcf2f4 (BR)  --->  0xcf2f8
+            m_jump = re.match(r"^(0x[0-9a-fA-F]+).*?--->\s*(0x[0-9a-fA-F]+)$", line)
+            if m_jump:
+                src = int(m_jump.group(1), 16)
+                dst = int(m_jump.group(2), 16)
+                direct_jumps.setdefault(src, set()).add(dst)
+                continue
+
+            # 格式 1: 纯地址 0x58770
+            m_addr = re.match(r"^(0x[0-9a-fA-F]+)$", line)
+            if m_addr:
+                target_funcs.append(int(m_addr.group(1), 16))
+                continue
+
+            print(f"[!] 忽略无法识别的行: {line}")
+
+    return target_funcs, direct_jumps
+
+
+def patch_so_file(so_path: str, out_path: str, resolved_jumps: dict):
+    with open(so_path, "rb") as f:
+        buf = bytearray(f.read())
+
+    load_segs = parse_pt_load(buf)
+    patched_count = 0
+    skipped_multi = 0
+
+    for br_addr, targets in sorted(resolved_jumps.items()):
+        if len(targets) != 1:
+            skipped_multi += 1
+            continue
+
+        target = next(iter(targets))
+        file_off = vaddr_to_file_offset(br_addr, load_segs)
+        if file_off is None:
+            continue
+
+        try:
+            if target == br_addr + 4:
+                patch_bytes = encode_arm64_nop()
+                action = "NOP"
+            else:
+                patch_bytes = encode_arm64_b(br_addr, target)
+                action = f"B 0x{target:x}"
+            buf[file_off : file_off + 4] = patch_bytes
+            patched_count += 1
+            print(f"    [OK] 0x{br_addr:x} (file_off=0x{file_off:x})  ==>  {action}")
+        except Exception as e:
+            print(f"    [跳过] 0x{br_addr:x} -> 0x{target:x}: {e}")
+
+    with open(out_path, "wb") as f:
+        f.write(buf)
+
+    print("\n" + "=" * 60)
+    print(f"[+] 批量 Patch 完成！")
+    print(f"    成功 Patch: {patched_count} 处")
+    print(f"    多目标跳过: {skipped_multi} 处")
+    print(f"    输出文件  : {out_path}")
+    print("=" * 60)
+
+
+def main():
+    so_path = r"F:\so文件库合计\淘宝\10.69.10\libsgmainso-6.8.261102.patched.so"
+    funcs_txt = r"F:\GitHub仓库\home_test\爬虫核心代码包（新版）\JavaScriptAPP逆向公司代码\APP 逆向混淆处理\对抗OLLVM混淆\br_funcs.txt"
+
+    base_name, ext = os.path.splitext(so_path)
+    out_path = f"{base_name}.patched{ext}"
+
+    target_funcs, all_resolved_jumps = load_tasks_from_txt(funcs_txt)
+    print(f"[+] 从 {funcs_txt} 加载: 待分析函数={len(target_funcs)} 个, 直接 Patch 跳转={len(all_resolved_jumps)} 处")
+
+    # 只有存在待分析函数时才启动 Miasm 符号执行
+    if target_funcs:
+        relocs, bss_range = load_elf_info(so_path)
+        loc_db = LocationDB()
+        with open(so_path, "rb") as f:
+            container = Container.from_stream(f, loc_db)
+
+        machine = Machine("aarch64l")
+        mdis = machine.dis_engine(container.bin_stream, loc_db=loc_db)
+        ira = machine.lifter_model_call(mdis.loc_db)
+
+        total = len(target_funcs)
+        for idx, start_addr in enumerate(target_funcs, 1):
+            print(f"\n[{idx}/{total}] 正在分析函数: 0x{start_addr:x}")
+            try:
+                sb = FuncExecutionEngine(
+                    ira,
+                    container=container,
+                    so_path=None,
+                    bss_zero=True,
+                    follow_calls=False,
+                )
+                sb.relocs = relocs
+                sb.bss_range = bss_range
+
+                resolved = sb.run_at_into_func(mdis, ira, start_addr, step=False, max_steps=600)
+                for br_addr, targets in resolved.items():
+                    all_resolved_jumps.setdefault(br_addr, set()).update(targets)
+            except Exception as e:
+                print(f"[!] 函数 0x{start_addr:x} 分析异常，已跳过: {e}")
+
+    if all_resolved_jumps:
+        patch_so_file(so_path, out_path, all_resolved_jumps)
+    else:
+        print("[!] 未找到任何可 Patch 的间接跳转")
+
+
+if __name__ == "__main__":
+    main()
