@@ -3,6 +3,7 @@ import io
 import time
 import struct
 import logging
+import argparse
 import contextlib
 from concurrent.futures import ProcessPoolExecutor, wait, FIRST_COMPLETED
 import pyparsing
@@ -77,6 +78,11 @@ def worker_run_chunk(task):
     return chunk_resolved
 
 
+def is_br_insn(insn: int) -> bool:
+    """BR / BRAA / BRAB —— 只有这些指令才允许被改写成 B 或 NOP"""
+    return (insn & 0xFFFFFC1F) == 0xD61F0000 or (insn & 0xFFFFFC00) in (0xD71F0800, 0xD71F0C00)
+
+
 def encode_arm64_b(src_addr: int, dst_addr: int) -> bytes:
     offset = dst_addr - src_addr
     if offset % 4 != 0:
@@ -136,7 +142,7 @@ def scan_all_br(data: bytes, load_segs):
         if not (p_flags & 1):
             continue
         seg_end_off = seg_off + seg_filesz
-        for off in range(seg_off, seg_end_off - 4, 4):
+        for off in range(seg_off, seg_end_off, 4):
             insn = struct.unpack_from("<I", data, off)[0]
             if (insn & 0xFFFFFC1F) != 0xD61F0000:
                 continue
@@ -247,6 +253,12 @@ def patch_so_file(so_path: str, out_path: str, resolved_jumps: dict, load_segs):
         if file_off is None:
             continue
 
+        # 改写前确认该地址上确实是 BR 系列指令，避免把无关代码改成 B
+        cur_insn = struct.unpack_from("<I", buf, file_off)[0]
+        if not is_br_insn(cur_insn):
+            report_lines.append(f"[SKIP] 0x{br_addr:x} 不是 BR 指令 (0x{cur_insn:08X})")
+            continue
+
         try:
             if target == br_addr + 4:
                 patch_bytes = encode_arm64_nop()
@@ -278,12 +290,18 @@ def patch_so_file(so_path: str, out_path: str, resolved_jumps: dict, load_segs):
 
 
 def main():
-    t0 = time.time()
-    so_path = r"C:\Users\Administrator\Documents\xwechat_files\wxid_1tyoytahus1m22_2da8\msg\file\2026-11\libsgmainso-6.7.260202.so"
-    base_name, ext = os.path.splitext(so_path)
-    out_path = f"{base_name}.all_patched{ext}"
+    ap = argparse.ArgumentParser(description="全文件扫描 BR，多进程符号执行解出目标后批量 patch")
+    ap.add_argument("--so", required=True, help="输入的 ELF64 SO 路径")
+    ap.add_argument("--out", help="输出 SO 路径（默认 <so>.all_patched.so）")
+    ap.add_argument("--workers", type=int, default=min(8, os.cpu_count() or 4), help="并发进程数")
+    args = ap.parse_args()
 
-    workers = min(8, os.cpu_count() or 4)
+    t0 = time.time()
+    so_path = args.so
+    base_name, ext = os.path.splitext(so_path)
+    out_path = args.out or f"{base_name}.all_patched{ext}"
+
+    workers = args.workers
 
     with open(so_path, "rb") as f:
         raw_data = f.read()

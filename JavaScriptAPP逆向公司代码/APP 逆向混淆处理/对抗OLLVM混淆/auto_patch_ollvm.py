@@ -2,6 +2,7 @@ import os
 import re
 import struct
 import logging
+import argparse
 import pyparsing
 
 if not hasattr(pyparsing, "operatorPrecedence"):
@@ -13,6 +14,11 @@ from miasm.analysis.binary import Container
 from miasm.analysis.machine import Machine
 from miasm.core.locationdb import LocationDB
 from funcEngine import FuncExecutionEngine, load_elf_info
+
+
+def is_br_insn(insn: int) -> bool:
+    """BR / BRAA / BRAB —— 只有这些指令才允许被改写成 B 或 NOP"""
+    return (insn & 0xFFFFFC1F) == 0xD61F0000 or (insn & 0xFFFFFC00) in (0xD71F0800, 0xD71F0C00)
 
 
 def encode_arm64_b(src_addr: int, dst_addr: int) -> bytes:
@@ -105,6 +111,12 @@ def patch_so_file(so_path: str, out_path: str, resolved_jumps: dict):
         if file_off is None:
             continue
 
+        # 改写前确认该地址上确实是 BR 系列指令，避免把无关代码改成 B
+        cur_insn = struct.unpack_from("<I", buf, file_off)[0]
+        if not is_br_insn(cur_insn):
+            print(f"    [SKIP] 0x{br_addr:x} 不是 BR 指令 (0x{cur_insn:08X})")
+            continue
+
         try:
             if target == br_addr + 4:
                 patch_bytes = encode_arm64_nop()
@@ -130,11 +142,18 @@ def patch_so_file(so_path: str, out_path: str, resolved_jumps: dict):
 
 
 def main():
-    so_path = r"F:\so文件库合计\淘宝\10.69.10\libsgmainso-6.8.261102.patched.so"
-    funcs_txt = r"F:\GitHub仓库\home_test\爬虫核心代码包（新版）\JavaScriptAPP逆向公司代码\APP 逆向混淆处理\对抗OLLVM混淆\br_funcs.txt"
+    here = os.path.dirname(os.path.abspath(__file__))
+    ap = argparse.ArgumentParser(description="按 br_funcs 列表分析并 patch 间接跳转")
+    ap.add_argument("--so", required=True, help="输入的 ELF64 SO 路径（必须是原始文件）")
+    ap.add_argument("--txt", default=os.path.join(here, "br_funcs.txt"), help="任务列表文件")
+    ap.add_argument("--out", help="输出 SO 路径（默认 <so>.patched.so）")
+    args = ap.parse_args()
+
+    so_path = args.so
+    funcs_txt = args.txt
 
     base_name, ext = os.path.splitext(so_path)
-    out_path = f"{base_name}.patched{ext}"
+    out_path = args.out or f"{base_name}.patched{ext}"
 
     target_funcs, all_resolved_jumps = load_tasks_from_txt(funcs_txt)
     print(f"[+] 从 {funcs_txt} 加载: 待分析函数={len(target_funcs)} 个, 直接 Patch 跳转={len(all_resolved_jumps)} 处")

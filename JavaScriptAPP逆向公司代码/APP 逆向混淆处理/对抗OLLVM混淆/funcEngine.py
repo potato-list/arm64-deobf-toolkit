@@ -11,10 +11,10 @@ def load_elf_info(so_path=None):
     完全绕过被篡改的 Section Header，直接提取 R_AARCH64_RELATIVE (1027) 重定位表与 BSS 范围
     """
     relocs = {}
-    bss_range = None
+    bss_ranges = []
 
     if not so_path:
-        return relocs, bss_range
+        return relocs, bss_ranges
 
     with open(so_path, "rb") as f:
         data = f.read()
@@ -37,7 +37,7 @@ def load_elf_info(so_path=None):
         if p_type == 1:  # PT_LOAD
             load_segs.append((p_vaddr, p_offset, p_filesz, p_memsz))
             if p_memsz > p_filesz:
-                bss_range = (p_vaddr + p_filesz, p_vaddr + p_memsz)
+                bss_ranges.append((p_vaddr + p_filesz, p_vaddr + p_memsz))
         elif p_type == 2:  # PT_DYNAMIC
             dyn_seg = (p_offset, p_filesz)
 
@@ -74,8 +74,8 @@ def load_elf_info(so_path=None):
                     if (r_info & 0xFFFFFFFF) == 1027:  # R_AARCH64_RELATIVE
                         relocs[r_offset] = r_addend
 
-    print(f"[+] ELF64 PT_DYNAMIC 解析完成: 重定位={len(relocs)}条, BSS={bss_range}")
-    return relocs, bss_range
+    print(f"[+] ELF64 PT_DYNAMIC 解析完成: 重定位={len(relocs)}条, BSS={bss_ranges}")
+    return relocs, bss_ranges
 
 
 class FuncExecutionEngine(SymbolicExecutionEngine):
@@ -111,7 +111,15 @@ class FuncExecutionEngine(SymbolicExecutionEngine):
         self.cfg_edges = defaultdict(set)
 
     def _in_range(self, addr, addr_range):
-        return addr_range is not None and addr_range[0] <= addr < addr_range[1]
+        """兼容单个 (start,end) 和 [(start,end), ...] 列表两种形态"""
+        if not addr_range:
+            return False
+        if isinstance(addr_range[0], int):
+            return addr_range[0] <= addr < addr_range[1]
+        for lo, hi in addr_range:
+            if lo <= addr < hi:
+                return True
+        return False
 
     def is_plt_stub(self, mdis, addr):
         """通过前两条指令特征判断目标地址是否为 ARM64 PLT 外部函数桩"""
@@ -143,16 +151,21 @@ class FuncExecutionEngine(SymbolicExecutionEngine):
                 return ExprInt(self.relocs[addr], 64)
 
             # 2.2 从 .so 静态二进制流读取
+            #     注意: BSS 地址不会抛异常，只会"读不够 size 字节"，
+            #     所以零填充判断必须放在长度校验之后，而不是 except 里
+            raw_bytes = None
             if self.bin_stream is not None:
                 try:
                     raw_bytes = self.bin_stream.getbytes(addr, size)
-                    if len(raw_bytes) == size:
-                        val = int.from_bytes(raw_bytes, byteorder="little")
-                        return ExprInt(val, res.size)
                 except Exception:
-                    # 2.3 落在 .bss 段返回 0
-                    if self.bss_zero and self._in_range(addr, self.bss_range):
-                        return ExprInt(0, res.size)
+                    raw_bytes = None
+            if raw_bytes is not None and len(raw_bytes) == size:
+                val = int.from_bytes(raw_bytes, byteorder="little")
+                return ExprInt(val, res.size)
+
+            # 2.3 落在 .bss 段（文件里没有实体字节）返回 0
+            if self.bss_zero and self._in_range(addr, self.bss_range):
+                return ExprInt(0, res.size)
 
         return res
 
