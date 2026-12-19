@@ -1,4 +1,6 @@
 import os
+import sys
+import json
 import re
 import struct
 import logging
@@ -93,6 +95,20 @@ def load_tasks_from_txt(txt_path: str):
     return target_funcs, direct_jumps
 
 
+def load_vmp_targets(json_path: str):
+    """只导入 vmp_detect 已证明的常量目标; 多目标/候选集不能改写成唯一 B。"""
+    tool_dir = os.path.abspath(os.path.join(
+        os.path.dirname(os.path.abspath(__file__)), "..", "函数切片"))
+    if tool_dir not in sys.path:
+        sys.path.insert(0, tool_dir)
+    from vmp_detect import load_br_hints
+    hints = load_br_hints(json_path)
+    if hints["conflicts"]:
+        raise ValueError("VMP JSON 存在互相矛盾的常量目标, 已拒绝 Patch: %s"
+                         % hints["conflicts"][:3])
+    return hints["single"]
+
+
 def patch_so_file(so_path: str, out_path: str, resolved_jumps: dict):
     with open(so_path, "rb") as f:
         buf = bytearray(f.read())
@@ -147,6 +163,7 @@ def main():
     ap.add_argument("--so", required=True, help="输入的 ELF64 SO 路径（必须是原始文件）")
     ap.add_argument("--txt", default=os.path.join(here, "br_funcs.txt"), help="任务列表文件")
     ap.add_argument("--out", help="输出 SO 路径（默认 <so>.patched.so）")
+    ap.add_argument("--vmp-json", help="vmp_detect.py --json 结果；仅 Patch 已证明的单目标 BR")
     args = ap.parse_args()
 
     so_path = args.so
@@ -157,6 +174,15 @@ def main():
 
     target_funcs, all_resolved_jumps = load_tasks_from_txt(funcs_txt)
     print(f"[+] 从 {funcs_txt} 加载: 待分析函数={len(target_funcs)} 个, 直接 Patch 跳转={len(all_resolved_jumps)} 处")
+
+    if args.vmp_json:
+        try:
+            vmp_targets = load_vmp_targets(args.vmp_json)
+        except (OSError, ValueError, json.JSONDecodeError) as e:
+            ap.error("无法导入 VMP JSON: %s" % e)
+        for br_addr, target in vmp_targets.items():
+            all_resolved_jumps.setdefault(br_addr, set()).add(target)
+        print(f"[+] 从 VMP JSON 导入 {len(vmp_targets)} 处单目标 BR")
 
     # 只有存在待分析函数时才启动 Miasm 符号执行
     if target_funcs:

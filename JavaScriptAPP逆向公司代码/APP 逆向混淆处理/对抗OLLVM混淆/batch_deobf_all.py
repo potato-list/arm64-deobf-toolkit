@@ -48,6 +48,7 @@ def worker_run_chunk(task):
     bss_range = _CTX["bss_range"]
 
     chunk_resolved = {}
+    chunk_errors = {}
     sink = io.StringIO()
 
     with contextlib.redirect_stdout(sink):
@@ -72,10 +73,11 @@ def worker_run_chunk(task):
                 )
                 for br_addr, targets in resolved.items():
                     chunk_resolved.setdefault(br_addr, set()).update(targets)
-            except Exception:
-                continue
+            except Exception as e:
+                # 异常不是"静态不可解": 带回到主进程单独统计, 避免静默少解
+                chunk_errors[start_addr] = "%s: %s" % (type(e).__name__, e)
 
-    return chunk_resolved
+    return chunk_resolved, chunk_errors
 
 
 def is_br_insn(insn: int) -> bool:
@@ -123,7 +125,7 @@ def is_block_boundary(insn: int) -> bool:
         return True
     if (insn & 0xFFFFFC1F) == 0xD65F0000:  # RET
         return True
-    if (insn & 0xFFFFFC1F) == 0xD61F0000:  # BR
+    if is_br_insn(insn):  # BR / BRAA / BRAB
         return True
     if (insn & 0xFC000000) == 0x14000000:  # B
         return True
@@ -144,7 +146,7 @@ def scan_all_br(data: bytes, load_segs):
         seg_end_off = seg_off + seg_filesz
         for off in range(seg_off, seg_end_off, 4):
             insn = struct.unpack_from("<I", data, off)[0]
-            if (insn & 0xFFFFFC1F) != 0xD61F0000:
+            if not is_br_insn(insn):
                 continue
 
             rn = (insn >> 5) & 0x1F
@@ -192,45 +194,78 @@ def force_kill_pool(executor: ProcessPoolExecutor):
     executor.shutdown(wait=False, cancel_futures=True)
 
 
-def run_parallel_round(so_path, relocs, bss_range, workers, addrs, max_steps, max_visit, chunk_size, label, all_resolved, t0, idle_timeout=15):
-    """
-    独立进程池跑一轮任务：
-    如果连续 idle_timeout 秒没有任何分片返回，说明剩余分片已卡死，直接强杀进入下一步
-    """
+def run_parallel_round(so_path, relocs, bss_range, workers, addrs, max_steps, max_visit,
+                       chunk_size, label, all_resolved, t0, idle_timeout=15, _retried=False):
+    """并发跑一轮; 无响应时只重试尚未返回的任务, 不再丢弃整轮。
+
+    首次超时把剩余地址拆成单地址任务、用双倍 idle 时间重试一次。这样既能
+    隔离真正表达式爆炸的地址, 也不会因为一个大分片较慢而误杀同批其它任务。
+    返回值单独记录异常与超时, "没有静态解"和"工具执行失败"不再混为一谈。"""
     chunks = split_chunks(addrs, chunk_size)
     total = len(chunks)
+    stats = {"errors": {}, "timeouts": []}
     if total == 0:
-        return
+        return stats
 
     executor = ProcessPoolExecutor(
         max_workers=workers,
         initializer=init_worker,
         initargs=(so_path, relocs, bss_range),
     )
-
-    pending = {executor.submit(worker_run_chunk, (c, max_steps, max_visit)) for c in chunks}
+    future_chunks = {
+        executor.submit(worker_run_chunk, (c, max_steps, max_visit)): c
+        for c in chunks
+    }
+    pending = set(future_chunks)
     done_count = 0
 
     try:
         while pending:
-            finished, pending = wait(pending, timeout=idle_timeout, return_when=FIRST_COMPLETED)
+            finished, pending = wait(pending, timeout=idle_timeout,
+                                     return_when=FIRST_COMPLETED)
             if not finished:
-                print(f"    [!] [{label}] 剩余 {len(pending)} 批超过 {idle_timeout}s 无响应（疑似表达式爆炸），强制跳过！")
+                remaining = sorted({addr for fut in pending
+                                    for addr in future_chunks[fut]})
+                print(f"    [!] [{label}] {len(remaining)} 个起点超过 {idle_timeout}s "
+                      "无响应, 终止当前进程池")
+                force_kill_pool(executor)
+                executor = None
+                pending = set()
+                if remaining and not _retried and len(remaining) > 1:
+                    print(f"    [*] [{label}] 将上述任务拆成单地址, 用 "
+                          f"{idle_timeout * 2}s 超时重试一次")
+                    retry = run_parallel_round(
+                        so_path, relocs, bss_range, workers, remaining,
+                        max_steps, max_visit, 1, label + "/拆分重试",
+                        all_resolved, t0, idle_timeout=idle_timeout * 2,
+                        _retried=True)
+                    stats["errors"].update(retry["errors"])
+                    stats["timeouts"].extend(retry["timeouts"])
+                else:
+                    stats["timeouts"].extend(remaining)
                 break
 
             for fut in finished:
+                chunk = future_chunks[fut]
                 done_count += 1
                 try:
-                    res = fut.result(timeout=1)
+                    res, errors = fut.result(timeout=1)
                     for br_addr, targets in res.items():
                         all_resolved.setdefault(br_addr, set()).update(targets)
-                except Exception:
-                    pass
+                    stats["errors"].update(errors)
+                except Exception as e:
+                    # BrokenProcessPool / 反序列化等 worker 外异常也不能静默丢失
+                    for addr in chunk:
+                        stats["errors"][addr] = "%s: %s" % (type(e).__name__, e)
 
             if done_count % 5 == 0 or not pending:
-                print(f"    [{label}] 进度: {done_count}/{total} 批 | 累计解出 BR: {len(all_resolved)} | 耗时: {time.time() - t0:.1f}s")
+                print(f"    [{label}] 进度: {done_count}/{total} 批 | "
+                      f"累计解出 BR: {len(all_resolved)} | 异常起点: {len(stats['errors'])} | "
+                      f"耗时: {time.time() - t0:.1f}s")
     finally:
-        force_kill_pool(executor)
+        if executor is not None:
+            force_kill_pool(executor)
+    return stats
 
 
 def patch_so_file(so_path: str, out_path: str, resolved_jumps: dict, load_segs):
@@ -314,14 +349,16 @@ def main():
     relocs, bss_range = load_elf_info(so_path)
     all_resolved = {}
 
+    round_stats = []
+
     # 第一轮：基本块起点并发跑
     blk_starts = sorted({item[1] for item in br_items})
     print(f"\n[*] 第一轮：并发处理 {len(blk_starts)} 个基本块起点...")
-    run_parallel_round(
+    round_stats.append(("第一轮", run_parallel_round(
         so_path, relocs, bss_range, workers,
         addrs=blk_starts, max_steps=30, max_visit=4, chunk_size=15,
         label="第一轮", all_resolved=all_resolved, t0=t0, idle_timeout=15
-    )
+    )))
 
     # 第二轮：对第一轮未命中的 BR，从函数序言并发补跑
     remaining_funcs = sorted(
@@ -329,17 +366,28 @@ def main():
     )
     if remaining_funcs:
         print(f"\n[*] 第二轮：对剩余未命中 BR 对应的 {len(remaining_funcs)} 个函数序言并发补跑...")
-        run_parallel_round(
+        round_stats.append(("第二轮", run_parallel_round(
             so_path, relocs, bss_range, workers,
             addrs=remaining_funcs, max_steps=150, max_visit=4, chunk_size=8,
             label="第二轮", all_resolved=all_resolved, t0=t0, idle_timeout=15
-        )
+        )))
 
     unresolved = sorted(all_br_set - set(all_resolved.keys()))
-    print(f"\n[*] 最终统计 (总耗时 {time.time() - t0:.1f}s): 总 BR={len(all_br_set)}, 已解出={len(all_resolved)}, 未解出={len(unresolved)}")
+    error_items = [(label, addr, msg) for label, stats in round_stats
+                   for addr, msg in stats["errors"].items()]
+    timeout_items = [(label, addr) for label, stats in round_stats
+                     for addr in stats["timeouts"]]
+    print(f"\n[*] 最终统计 (总耗时 {time.time() - t0:.1f}s): 总 BR={len(all_br_set)}, "
+          f"已解出={len(all_resolved)}, 未解出={len(unresolved)}")
+    print(f"    执行异常起点={len(error_items)}, 拆分重试后仍超时起点={len(timeout_items)}")
     if unresolved:
         sample = ", ".join(f"0x{x:x}" for x in unresolved[:10])
         print(f"    未解出样本 (前10个): {sample}")
+    for label, addr, msg in error_items[:10]:
+        print(f"    [异常/{label}] 0x{addr:x}: {msg}")
+    if timeout_items:
+        sample = ", ".join(f"0x{addr:x}({label})" for label, addr in timeout_items[:10])
+        print(f"    超时样本 (前10个): {sample}")
 
     if all_resolved:
         patch_so_file(so_path, out_path, all_resolved, load_segs)

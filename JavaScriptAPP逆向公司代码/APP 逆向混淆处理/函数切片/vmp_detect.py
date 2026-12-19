@@ -67,238 +67,35 @@ import json
 import bisect
 import struct
 import argparse
+import hashlib
 import math
+import multiprocessing
 import re
+import tempfile
+import time
 from collections import defaultdict
 
 PT_LOAD = 1
 PF_X = 1
+SCHEMA_VERSION = 1
+STATIC_SCHEMA = "deobf.vmp.static/1"
+BATCH_SCHEMA = "deobf.vmp.batch/1"
 
 
-class ElfLite(object):
-    """最小 ELF64 解析, 只取 PT_LOAD 和按 vaddr 读 u32。
-    故意不 import slice_rebuild, 避免把 miasm/pyparsing 依赖带进来。"""
+_PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if _PROJECT_ROOT not in sys.path:
+    sys.path.insert(0, _PROJECT_ROOT)
+from arm64_common import Elf64                       # noqa: E402
+from arm64_common import (is_b, is_bl, is_bcond, is_cbz, is_tbz, is_br,  # noqa: E402
+                         is_blr, is_pac_br, is_pac_blr, is_ret, is_eret, is_trap)
 
-    def __init__(self, path):
-        self.path = path
-        with open(path, "rb") as f:
-            self.data = f.read()
-        if self.data[:4] != b"\x7fELF" or self.data[4] != 2 or self.data[5] != 1:
-            raise ValueError("不是 ELF64 小端文件: %s" % path)
-        self.loads = []
-        self.relocs = {}
-        self.code_ranges = []
-        self._parse()
 
-    def _u(self, fmt, off):
-        return struct.unpack_from(fmt, self.data, off)[0]
-
-    def _parse(self):
-        e_phoff = self._u("<Q", 0x20)
-        e_phentsize = self._u("<H", 0x36)
-        e_phnum = self._u("<H", 0x38)
-        for i in range(e_phnum):
-            base = e_phoff + i * e_phentsize
-            p_type = self._u("<I", base)
-            if p_type != PT_LOAD:
-                continue
-            p_flags = self._u("<I", base + 4)
-            p_offset = self._u("<Q", base + 8)
-            p_vaddr = self._u("<Q", base + 16)
-            p_filesz = self._u("<Q", base + 32)
-            p_memsz = self._u("<Q", base + 40)
-            self.loads.append((p_vaddr, p_offset, p_filesz, p_memsz, p_flags))
-        self._parse_relocs()
-        self._parse_sections()
-
-    def _parse_sections(self):
-        """按 SHF_EXECINSTR 收集真正的代码区间。
-        不能用 PT_LOAD 的 X 标志代替: 文件头所在段通常也带 X, 会把 vaddr=0
-        当成可执行地址, 导致表项全 0 时把 0 误判成有效 handler。
-        注意: 加固过的 .so 会把 section header 填成 0xFFFF... 垃圾, 这类
-        条目必须丢弃, 否则 code_ranges 全错, 所有 handler 都会被判成"不在代码段"。"""
-        e_shoff = self._u("<Q", 0x28)
-        e_shentsize = self._u("<H", 0x3A)
-        e_shnum = self._u("<H", 0x3C)
-        if not e_shoff or not e_shnum:
-            return
-        fsize = len(self.data)
-        for i in range(e_shnum):
-            base = e_shoff + i * e_shentsize
-            if base + 64 > fsize:
-                break
-            sh_flags = self._u("<Q", base + 8)
-            if sh_flags & ~0xFFFFFFFF:               # 被填充的垃圾标志
-                continue
-            if not (sh_flags & 0x4):                 # SHF_EXECINSTR
-                continue
-            sh_addr = self._u("<Q", base + 0x10)
-            sh_size = self._u("<Q", base + 0x20)
-            if not sh_addr or not sh_size:
-                continue
-            if sh_size > fsize or self.v2o(sh_addr) is None:
-                continue                             # 地址/长度不合理
-            self.code_ranges.append((sh_addr, sh_addr + sh_size))
-
-    def _parse_relocs(self):
-        """解析 R_AARCH64_RELATIVE(1027): 文件里为 0 的指针由加载器填入 addend。
-        handler 表、跳转表几乎都是这种形态, 不解析就读到一片 0。
-        两条来源都要走: section 里的 SHT_RELA(常规文件)、PT_DYNAMIC 里的
-        DT_RELA(加固文件把 section header 抹成了垃圾, 只能靠动态段)。"""
-        self._parse_relocs_section()
-        self._parse_relocs_dynamic()
-
-    def _reloc_add(self, tab_off, size, entsize):
-        if not tab_off or not size:
-            return
-        entsize = entsize or 24
-        for j in range(size // entsize):
-            p = tab_off + j * entsize
-            if p + 24 > len(self.data):
-                break
-            r_offset, r_info, r_addend = struct.unpack_from("<QQq", self.data, p)
-            if (r_info & 0xFFFFFFFF) == 1027:
-                self.relocs[r_offset] = r_addend & 0xFFFFFFFFFFFFFFFF
-
-    def _parse_relocs_section(self):
-        e_shoff = self._u("<Q", 0x28)
-        e_shentsize = self._u("<H", 0x3A)
-        e_shnum = self._u("<H", 0x3C)
-        if not e_shoff or not e_shnum:
-            return
-        for i in range(e_shnum):
-            base = e_shoff + i * e_shentsize
-            if base + 64 > len(self.data):
-                break
-            if self._u("<I", base + 4) != 4:          # SHT_RELA
-                continue
-            off = self._u("<Q", base + 0x18)
-            size = self._u("<Q", base + 0x20)
-            entsize = self._u("<Q", base + 0x38)
-            if size > len(self.data) or (off or 0) > len(self.data):
-                continue
-            self._reloc_add(off, size, entsize)
-
-    def _parse_relocs_dynamic(self):
-        """PT_DYNAMIC: DT_RELA / DT_RELASZ / DT_RELAENT"""
-        e_phoff = self._u("<Q", 0x20)
-        e_phnum = self._u("<H", 0x38)
-        e_phentsize = self._u("<H", 0x36)
-        dyn = None
-        for i in range(e_phnum):
-            base = e_phoff + i * e_phentsize
-            if base + 56 > len(self.data):
-                break
-            if self._u("<I", base) == 2:              # PT_DYNAMIC
-                dyn = (self._u("<Q", base + 8), self._u("<Q", base + 32))
-                break
-        if not dyn:
-            return
-        off, fsz = dyn
-        rela = relasz = 0
-        relaent = 24
-        p = off
-        end = min(off + fsz, len(self.data))
-        while p + 16 <= end:
-            tag, val = struct.unpack_from("<qQ", self.data, p)
-            if tag == 0:
-                break
-            if tag == 7:                              # DT_RELA
-                rela = val
-            elif tag == 8:                            # DT_RELASZ
-                relasz = val
-            elif tag == 9:                            # DT_RELAENT
-                relaent = val or 24
-            p += 16
-        if rela and relasz:
-            tab_off = self.v2o(rela)
-            if tab_off is not None:
-                self._reloc_add(tab_off, relasz, relaent)
-
-    def exec_segments(self):
-        return [(va, off, fsz) for va, off, fsz, msz, fl in self.loads if fl & PF_X]
-
-    def code_ptr_health(self):
-        """统计"addend 落在执行段内"的重定位里, 有多少条不在 4 字节指令边界上。
-
-        为什么需要这条基线: 加固 so 会把 .rela.dyn 的 addend 污染/加密, 造出
-        一堆"看着像代码地址、却永远不是指令开头"的诱饵指针。没有基线时,
-        "表项非对齐"只能含糊地说"定位错了或表被加密"; 有了它就能区分:
-          非对齐率低(正常 so)   -> 表项是真指针, 非对齐说明基址算错了
-          非对齐率高(加固 so)   -> 本 so 的重定位本身被污染, 这类表不能枚举
-        实测参照: libmetasec_ml.so 约 9%, libsgmainso 约 44%。"""
-        tot = bad = 0
-        segs = self.exec_segments()
-        for v in self.relocs.values():
-            if not any(va <= v < va + fsz for va, _o, fsz in segs):
-                continue
-            tot += 1
-            if v % 4:
-                bad += 1
-        return tot, bad
-
-    def v2o(self, vaddr):
-        for va, off, fsz, _msz, _fl in self.loads:
-            if va <= vaddr < va + fsz:
-                return off + (vaddr - va)
-        return None
-
-    def u32(self, vaddr):
-        off = self.v2o(vaddr)
-        if off is None or off + 4 > len(self.data):
-            return None
-        return struct.unpack_from("<I", self.data, off)[0]
+class ElfLite(Elf64):
+    """保留原工具名称；公共实现不引入 miasm/pyparsing。"""
+    pass
 
 
 # ---------------------------------------------------------------- 指令判定
-def is_b(w):
-    return (w & 0xFC000000) == 0x14000000
-
-
-def is_bl(w):
-    return (w & 0xFC000000) == 0x94000000
-
-
-def is_bcond(w):
-    return (w & 0xFF000010) == 0x54000000
-
-
-def is_cbz(w):
-    return (w & 0x7E000000) == 0x34000000
-
-
-def is_tbz(w):
-    return (w & 0x7E000000) == 0x36000000
-
-
-def is_br(w):
-    return (w & 0xFFFFFC1F) == 0xD61F0000
-
-
-def is_pac_br(w):
-    return (w & 0xFFFFFC00) in (0xD71F0800, 0xD71F0C00)
-
-
-def is_blr(w):
-    return (w & 0xFFFFFC1F) == 0xD63F0000
-
-
-def is_pac_blr(w):
-    return (w & 0xFFFFFC00) in (0xD73F0800, 0xD73F0C00)
-
-
-def is_ret(w):
-    return (w & 0xFFFFFC1F) == 0xD65F0000 or w in (0xD65F0BFF, 0xD65F0FFF)
-
-
-def is_eret(w):
-    return w in (0xD69F03E0, 0xD6BF03E0)
-
-
-def is_trap(w):
-    return (w & 0xFFE0001F) in (0xD4200000, 0xD4400000)
-
-    
 def is_terminator(w):
     return (is_b(w) or is_bcond(w) or is_cbz(w) or is_tbz(w) or is_br(w)
             or is_pac_br(w) or is_blr(w) or is_pac_blr(w) or is_ret(w)
@@ -1233,6 +1030,22 @@ class VmpScanner(object):
         return {"addr": addr, "insns": n, "mem": mem, "calls": calls,
                 "end": end_kind}
 
+    def probe_rel32(self, r):
+        """识别并回填相对偏移派发；全量扫描和 --at 必须共用这一判定。"""
+        rl = self.find_rel32_table(r["block"], r["br"])
+        if not rl or r.get("indeg", 0) < 4:
+            return None
+        # 相对偏移跳表是"表驱动派发"的第三种形态(表项是 int32 偏移,
+        # 不需要重定位), 优先级高于平坦化判定: 它确实有 opcode/状态索引的表。
+        # 必须卡入度: 编译器给普通 switch 生成的也是这一套指令, 区别在于
+        # switch 只有一个入口(入度 0~3), 状态机是几十上百个块回跳过来。
+        r["rel32"] = rl
+        r["kind"] = "相对偏移跳表派发"
+        r["table_hint"] = rl["base"]
+        r["table_how"] = rl["how"]
+        r["table_delta"] = 0
+        return rl
+
     def scan(self, min_score=4, min_indeg=1):
         self.collect()
         cands = []
@@ -1241,18 +1054,7 @@ class VmpScanner(object):
             r = self.evaluate(pc)
             if not r:
                 continue
-            rl = self.find_rel32_table(r["block"], pc)
-            if rl and r.get("indeg", 0) >= 4:
-                # 相对偏移跳表是"表驱动派发"的第三种形态(表项是 int32 偏移,
-                # 不需要重定位), 优先级高于平坦化判定: 它确实有 opcode/状态索引的表。
-                # 必须卡入度: 编译器给普通 switch 生成的也是这一套指令, 区别在于
-                # switch 只有一个入口(入度 0~3), 状态机是几十上百个块回跳过来
-                # (实测 sgmain 62/49/30, sscronet 的 switch 0~3)。
-                r["rel32"] = rl
-                r["kind"] = "相对偏移跳表派发"
-                r["table_hint"] = rl["base"]
-                r["table_how"] = rl["how"]
-                r["table_delta"] = 0
+            if self.probe_rel32(r):
                 cands.append(r)
                 continue
             if r["kind"] in ("虚表调用", "无派发特征"):
@@ -2890,6 +2692,82 @@ def _print_vtbl_verdict(sc, limit=4):
     return True
 
 
+def _hint_addr(value, field):
+    """解析 JSON 里的地址; 外部输入必须显式合法, 不对齐地址绝不进入 CFG/Patch。"""
+    if value is None or isinstance(value, bool):
+        raise ValueError("%s 不是地址" % field)
+    if isinstance(value, int):
+        addr = value
+    elif isinstance(value, str):
+        try:
+            addr = int(value, 0)
+        except ValueError:
+            raise ValueError("%s 不是整数地址: %r" % (field, value))
+    else:
+        raise ValueError("%s 不是整数地址: %r" % (field, value))
+    if addr < 0 or addr % 4:
+        raise ValueError("%s 必须是非负且 4 字节对齐的地址: 0x%X" % (field, addr))
+    return addr
+
+
+def load_br_hints(path):
+    """读取本工具 --json 的结果, 供切片重建与 OLLVM Patch 使用。
+
+    返回:
+        single    BR 地址 -> 唯一已证明目标, 才允许改写成 B/NOP
+        multi     BR 地址 -> 目标列表, 用于 CFG 可达性重建
+        conflicts 同一 BR 出现互相矛盾的常量目标, 下游必须拒绝 Patch
+    相对偏移表和 handler 表只进入 multi; 候选集也只是可能边, 不能提升为 single。"""
+    with open(path, "r", encoding="utf-8") as f:
+        doc = json.load(f)
+    if isinstance(doc, dict):
+        if "schema_version" in doc and doc["schema_version"] != SCHEMA_VERSION:
+            raise ValueError("不支持的 VMP JSON schema_version: %r" % doc["schema_version"])
+        items = doc.get("candidates")
+        if items is None and "br" in doc:
+            items = [doc]
+    else:
+        items = doc
+    if not isinstance(items, list):
+        raise ValueError("VMP JSON 必须是候选数组, 或含 candidates 数组的对象")
+
+    exact = defaultdict(set)
+    possible = defaultdict(set)
+    for c in items:
+        if not isinstance(c, dict) or "br" not in c:
+            continue
+        br = _hint_addr(c["br"], "br")
+        unflat = c.get("unflat") or {}
+        if unflat.get("target") is not None:
+            exact[br].add(_hint_addr(unflat["target"], "unflat.target"))
+        else:
+            for value in unflat.get("candidates") or []:
+                possible[br].add(_hint_addr(value, "unflat.candidates"))
+        rel32 = c.get("rel32") or {}
+        for value in rel32.get("targets") or []:
+            possible[br].add(_hint_addr(value, "rel32.targets"))
+        table = c.get("table") or {}
+        for value in table.get("handlers") or []:
+            possible[br].add(_hint_addr(value, "table.handlers"))
+
+    single = {}
+    multi = {}
+    conflicts = []
+    for br in sorted(set(exact) | set(possible)):
+        targets = exact.get(br, set())
+        if len(targets) > 1:
+            conflicts.append({"br": br, "targets": sorted(targets)})
+            continue
+        if len(targets) == 1:
+            target = next(iter(targets))
+            single[br] = target
+            multi[br] = [target]
+        elif possible.get(br):
+            multi[br] = sorted(possible[br])
+    return {"single": single, "multi": multi, "conflicts": conflicts,
+            "candidates": len(items)}
+
+
 def _batch_verdict(path, min_score=4, min_indeg=2, sub=0):
     """批量模式: 对一份 so 只给"还原到哪一步"的结论, 不打印分析过程。
 
@@ -2967,31 +2845,351 @@ def _batch_verdict(path, min_score=4, min_indeg=2, sub=0):
                     % (c["br"], (d["expr"][:70] if d else c["kind"])))
 
 
-def _batch(dirpath, min_score=4, min_indeg=2, sub=0):
-    """遍历目录下所有 .so, 逐行给出结论, 末尾按等级汇总"""
+_BATCH_ANALYSIS_VERSION = 1
+_BATCH_CACHE_VERSION = 1
+
+
+def _file_sha256(path):
+    digest = hashlib.sha256()
+    with open(path, "rb") as f:
+        while True:
+            chunk = f.read(1024 * 1024)
+            if not chunk:
+                break
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _batch_record(path, sha256):
+    return {"path": path, "tag": None, "note": "", "status": "error",
+            "error": None, "elapsed": 0.0, "sha256": sha256,
+            "cached": False}
+
+
+def _batch_exception_record(path, sha256, exc, elapsed=0.0):
+    message = str(exc)
+    record = _batch_record(path, sha256)
+    record.update({"tag": "出错", "note": (message or type(exc).__name__)[:60],
+                   "status": "error", "elapsed": elapsed,
+                   "error": {"type": type(exc).__name__, "message": message}})
+    return record
+
+
+def _batch_timeout_record(path, sha256, timeout, elapsed):
+    message = "单文件分析超过 %.3f 秒, 已终止对应进程" % timeout
+    record = _batch_record(path, sha256)
+    record.update({"tag": "超时", "note": message, "status": "timeout",
+                   "elapsed": elapsed,
+                   "error": {"type": "TimeoutError", "message": message}})
+    return record
+
+
+def _batch_analyze(path, min_score, min_indeg, sub, sha256):
+    started = time.monotonic()
+    try:
+        tag, note = _batch_verdict(path, min_score, min_indeg, sub)
+    except Exception as exc:
+        return _batch_exception_record(path, sha256, exc,
+                                       time.monotonic() - started)
+    record = _batch_record(path, sha256)
+    record.update({"tag": tag, "note": note, "status": "ok",
+                   "elapsed": time.monotonic() - started})
+    return record
+
+
+def _batch_worker(path, min_score, min_indeg, sub, sha256, conn):
+    """spawn 子进程入口; 管道只传一条小记录, 不依赖 Queue 后台线程刷盘。"""
+    try:
+        conn.send(_batch_analyze(path, min_score, min_indeg, sub, sha256))
+    finally:
+        conn.close()
+
+
+def _batch_cache_key(sha256, min_score, min_indeg, sub):
+    """分析参数或文件内容任一变化, 都必须得到另一份缓存。"""
+    return json.dumps({"sha256": sha256, "min_score": min_score,
+                       "min_indeg": min_indeg, "sub": sub,
+                       "analysis_version": _BATCH_ANALYSIS_VERSION},
+                      ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+
+
+def _atomic_write_json(path, doc):
+    """同目录临时文件 + replace, 避免中断留下半个 JSON。"""
+    path = os.path.abspath(path)
+    directory = os.path.dirname(path)
+    prefix = "." + os.path.basename(path) + "."
+    fd, tmp = tempfile.mkstemp(prefix=prefix, suffix=".tmp", dir=directory)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            json.dump(doc, f, ensure_ascii=False, indent=2)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, path)
+    except BaseException:
+        try:
+            os.close(fd)
+        except OSError:
+            pass
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+        raise
+
+
+def _write_batch_cache(path, entries):
+    _atomic_write_json(path, {"schema_version": SCHEMA_VERSION,
+                              "version": _BATCH_CACHE_VERSION,
+                              "entries": entries})
+
+
+def _load_batch_cache(path):
+    if not os.path.exists(path):
+        return {}
+    with open(path, "r", encoding="utf-8") as f:
+        doc = json.load(f)
+    if (not isinstance(doc, dict) or doc.get("version") != _BATCH_CACHE_VERSION
+            or not isinstance(doc.get("entries"), dict)):
+        raise ValueError("不是受支持的 VMP 批量缓存: %s" % path)
+    return doc["entries"]
+
+
+def _run_batch_processes(tasks, min_score, min_indeg, sub, jobs, timeout,
+                         on_result, context=None, clock=None, sleeper=None):
+    """有界调度; 每个活动项只持有自己的 Process 和 Pipe。"""
+    ctx = context or multiprocessing.get_context("spawn")
+    clock = clock or time.monotonic
+    sleeper = sleeper or time.sleep
+    active = []
+    next_index = 0
+
+    def close_conn(conn):
+        try:
+            conn.close()
+        except OSError:
+            pass
+
+    def finish(state, record):
+        close_conn(state["recv"])
+        active.remove(state)
+        record["elapsed"] = max(0.0, clock() - state["started"])
+        on_result(state["task"], record)
+
+    def fail(state, exc):
+        proc = state["proc"]
+        if proc.is_alive():
+            proc.terminate()
+        proc.join()
+        task = state["task"]
+        finish(state, _batch_exception_record(task["path"], task["sha256"], exc))
+
+    try:
+        while next_index < len(tasks) or active:
+            while next_index < len(tasks) and len(active) < jobs:
+                task = tasks[next_index]
+                next_index += 1
+                recv, send = ctx.Pipe(False)
+                proc = ctx.Process(target=_batch_worker,
+                                   args=(task["path"], min_score, min_indeg, sub,
+                                         task["sha256"], send))
+                started = clock()
+                try:
+                    proc.start()
+                except Exception as exc:
+                    close_conn(send)
+                    close_conn(recv)
+                    on_result(task, _batch_exception_record(
+                        task["path"], task["sha256"], exc, clock() - started))
+                    continue
+                close_conn(send)
+                active.append({"task": task, "proc": proc, "recv": recv,
+                               "started": started})
+
+            progressed = False
+            for state in active[:]:
+                proc = state["proc"]
+                recv = state["recv"]
+                task = state["task"]
+                try:
+                    ready = recv.poll(0)
+                except Exception as exc:
+                    fail(state, exc)
+                    progressed = True
+                    continue
+                if ready:
+                    try:
+                        record = recv.recv()
+                        if not isinstance(record, dict):
+                            raise TypeError("分析进程返回了无效记录")
+                    except Exception as exc:
+                        fail(state, exc)
+                    else:
+                        proc.join()
+                        finish(state, record)
+                    progressed = True
+                    continue
+                if not proc.is_alive():
+                    proc.join()
+                    exc = RuntimeError("分析进程异常退出, exitcode=%s" % proc.exitcode)
+                    finish(state, _batch_exception_record(
+                        task["path"], task["sha256"], exc))
+                    progressed = True
+                    continue
+                elapsed = clock() - state["started"]
+                if timeout is not None and elapsed >= timeout:
+                    # 终止前再看一次管道, 避免把已经送回结果的进程误判为超时。
+                    try:
+                        if recv.poll(0):
+                            continue
+                    except Exception as exc:
+                        fail(state, exc)
+                        progressed = True
+                        continue
+                    proc.terminate()
+                    proc.join()
+                    finish(state, _batch_timeout_record(
+                        task["path"], task["sha256"], timeout,
+                        max(0.0, clock() - state["started"])))
+                    progressed = True
+            if active and not progressed:
+                sleeper(0.01)
+    except BaseException:
+        # 缓存/报告写入或键盘中断时, 不留下本批次仍在运行的子进程。
+        for state in active:
+            try:
+                if state["proc"].is_alive():
+                    state["proc"].terminate()
+                state["proc"].join()
+            except Exception:
+                pass
+            close_conn(state["recv"])
+        raise
+
+
+def _batch(dirpath, min_score=4, min_indeg=2, sub=0, jobs=1, timeout=None,
+           cache=None, resume=False, json_path=None):
+    """遍历 .so; 支持有界并行、单文件超时、成功结果缓存和断点续跑。"""
+    if jobs < 1:
+        raise ValueError("jobs 必须大于等于 1")
+    if timeout is not None and timeout <= 0:
+        raise ValueError("timeout 必须大于 0")
+    if resume and not cache:
+        raise ValueError("resume 必须搭配 cache")
+
     files = []
     for root, _dirs, fs in os.walk(dirpath):
         for f in fs:
             if f.endswith(".so"):
                 files.append(os.path.join(root, f))
     files.sort()
+
+    entries = _load_batch_cache(cache) if cache and resume else {}
+    pending = []
+    by_index = {}
+
+    def emit(task, record):
+        by_index[task["index"]] = record
+        key = task.get("cache_key")
+        if cache and key and record.get("status") == "ok":
+            saved = dict(record)
+            saved["cached"] = False
+            entries[key] = saved
+            # 每完成一个新文件立即落盘, 中断后才能真正断点续跑。
+            _write_batch_cache(cache, entries)
+        rel = os.path.relpath(record["path"], dirpath)
+        print("%-54s %-8s %s" % (rel[-54:], record["tag"], record["note"]))
+
+    for index, path in enumerate(files):
+        task = {"index": index, "path": path, "sha256": None,
+                "cache_key": None}
+        started = time.monotonic()
+        try:
+            task["sha256"] = _file_sha256(path)
+        except Exception as exc:
+            emit(task, _batch_exception_record(path, None, exc,
+                                               time.monotonic() - started))
+            continue
+        key = _batch_cache_key(task["sha256"], min_score, min_indeg, sub)
+        cached = entries.get(key) if resume else None
+        if isinstance(cached, dict) and cached.get("status") == "ok":
+            record = dict(cached)
+            record.update({"path": path, "sha256": task["sha256"],
+                           "cached": True})
+            emit(task, record)
+            continue
+        task["cache_key"] = key
+        pending.append(task)
+
+    if jobs == 1 and timeout is None:
+        for task in pending:
+            emit(task, _batch_analyze(task["path"], min_score, min_indeg, sub,
+                                      task["sha256"]))
+    else:
+        _run_batch_processes(pending, min_score, min_indeg, sub, jobs, timeout,
+                             emit)
+
+    records = [by_index[i] for i in range(len(files))]
+    if cache:
+        _write_batch_cache(cache, entries)
+
     order = ["表成立", "表加密", "表污染", "去平坦化", "候选集", "平坦化", "非VMP", "无候选"]
     stat = defaultdict(int)
-    for p in files:
-        rel = os.path.relpath(p, dirpath)
-        try:
-            tag, note = _batch_verdict(p, min_score, min_indeg, sub)
-        except Exception as e:                        # 单个文件失败不打断批量
-            tag, note = "出错", str(e)[:60]
-        stat[tag] += 1
-        print("%-54s %-8s %s" % (rel[-54:], tag, note))
+    for record in records:
+        stat[record["tag"]] += 1
     print("\n=== 共 %d 个 so" % len(files))
-    for k in order + ["出错"]:
-        if stat.get(k):
-            print("    %-8s %3d" % (k, stat[k]))
-    done = stat["表成立"] + stat["去平坦化"]
+    for key in order + ["出错", "超时"]:
+        if stat.get(key):
+            print("    %-8s %3d" % (key, stat[key]))
+    done = stat.get("表成立", 0) + stat.get("去平坦化", 0)
     print("    结构已还原(表成立 + 去平坦化) = %d / %d"
           % (done, len(files)))
+
+    report = {
+        "schema_version": SCHEMA_VERSION,
+        "schema": BATCH_SCHEMA,
+        "analysis_version": _BATCH_ANALYSIS_VERSION,
+        "sample_set": {"root": os.path.abspath(dirpath), "count": len(records)},
+        "parameters": {"min_score": min_score, "min_indeg": min_indeg,
+                       "sub": sub, "jobs": jobs, "timeout": timeout},
+        "evidence": {"source": "static", "partial": True,
+                     "dynamic_execution": "not_performed",
+                     "scope": "仅表示结构级判定，不代表完整语义或原码已还原"},
+        "results": records,
+        "summary": {"total": len(records), "tags": dict(stat),
+                    "errors": sum(r["status"] == "error" for r in records),
+                    "timeouts": sum(r["status"] == "timeout" for r in records),
+                    "cached": sum(r.get("cached", False) for r in records),
+                    "restored": done}}
+    if json_path:
+        _atomic_write_json(json_path, report)
+        print("\n[+] JSON 已写入: %s" % json_path)
+    return report
+
+
+def _write_static_json(args, candidates):
+    """统一新旧下游的读取入口；旧版 candidates 数组仍由 load_br_hints 兼容。"""
+    report = {
+        "schema_version": SCHEMA_VERSION,
+        "schema": STATIC_SCHEMA,
+        "analysis_version": _BATCH_ANALYSIS_VERSION,
+        "sample": {"path": os.path.abspath(args.so),
+                   "sha256": _file_sha256(args.so)},
+        "parameters": {
+            "min_score": args.min_score, "min_indeg": args.min_indeg,
+            "sub": args.sub, "top": args.top, "at": args.at,
+            "detail": args.detail, "unflat": args.unflat,
+            "semantics": args.semantics, "callers": args.callers,
+            "bytecode": args.bytecode},
+        "evidence": {
+            "source": "static", "partial": True,
+            "dynamic_execution": "not_performed",
+            "trace_input": args.trace,
+            "trace_scope": "仅用于控制台覆盖率比对；未把未执行路径视为已验证",
+            "scope": "候选、特征和已提取表项；不是完整语义还原"},
+        "candidates": candidates,
+    }
+    _atomic_write_json(args.json, report)
+    print("\n[+] JSON 已写入: %s" % args.json)
 
 
 def main():
@@ -2999,6 +3197,14 @@ def main():
     ap.add_argument("--so", help="目标 ELF64/AArch64 .so")
     ap.add_argument("--batch", metavar="DIR",
                     help="批量模式: 遍历目录下所有 .so, 逐行给出还原结论")
+    ap.add_argument("--jobs", type=int, default=1,
+                    help="批量并行进程数, 默认 1(保持顺序分析)")
+    ap.add_argument("--timeout", type=float, default=None,
+                    help="批量单文件超时秒数; 超时只终止该文件的进程")
+    ap.add_argument("--cache", metavar="PATH",
+                    help="批量成功结果的原子 JSON 缓存, 每完成一个文件即落盘")
+    ap.add_argument("--resume", action="store_true",
+                    help="搭配 --cache 复用匹配的成功结果, 并重试出错/超时项")
     ap.add_argument("--top", type=int, default=15, help="输出前 N 个候选")
     ap.add_argument("--min-score", type=int, default=4, help="最低评分")
     ap.add_argument("--min-indeg", type=int, default=2,
@@ -3021,7 +3227,15 @@ def main():
     args = ap.parse_args()
 
     if args.batch:
-        _batch(args.batch, args.min_score, args.min_indeg, args.sub)
+        if args.jobs < 1:
+            ap.error("--jobs 必须大于等于 1")
+        if args.timeout is not None and args.timeout <= 0:
+            ap.error("--timeout 必须大于 0")
+        if args.resume and not args.cache:
+            ap.error("--resume 必须搭配 --cache")
+        _batch(args.batch, args.min_score, args.min_indeg, args.sub,
+               jobs=args.jobs, timeout=args.timeout, cache=args.cache,
+               resume=args.resume, json_path=args.json)
         return
     if not args.so:
         ap.error("需要 --so 指定单个文件, 或用 --batch 批量跑一个目录")
@@ -3032,6 +3246,8 @@ def main():
         sc.collect()
         pc, st = sc.resolve_at(int(args.at, 0))
         r = sc.evaluate(pc, st)
+        if r:
+            sc.probe_rel32(r)
         cands = [r] if r else []
     else:
         cands = sc.scan(args.min_score, args.min_indeg)
@@ -3059,6 +3275,8 @@ def main():
     if not cands:
         print("[-] 未发现符合特征的派发器。可能不是 VMP, 或派发逻辑被拆成了多段。")
         _print_vtbl_verdict(sc)
+        if args.json:
+            _write_static_json(args, [])
         return
 
     # 按块起点合并相邻候选(必须同一判定类型, 且只向前合并)
@@ -3128,9 +3346,7 @@ def main():
             _print_trace(sc, c, args.trace, args.sub)
 
     if args.json:
-        with open(args.json, "w", encoding="utf-8") as f:
-            json.dump(merged, f, ensure_ascii=False, indent=2)
-        print("\n[+] JSON 已写入: %s" % args.json)
+        _write_static_json(args, merged)
 
 
 if __name__ == "__main__":

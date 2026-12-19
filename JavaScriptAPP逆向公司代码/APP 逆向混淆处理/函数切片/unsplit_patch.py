@@ -63,80 +63,17 @@ import argparse
 from collections import Counter
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from arm64_common import (is_b, is_bl, is_bcond, is_cbz, is_tbz, is_adr,  # noqa: E402
+                         is_adrp, is_ldr_literal, is_br, is_blr, is_pac_br,
+                         is_pac_blr, is_indirect_br, is_trap, is_ret, is_eret,
+                         sign_extend as sx, branch_target)
 from slice_rebuild import ElfImage, scan_global              # noqa: E402
 
 PT_LOAD = 1
 PT_GNU_RELRO = 0x6474E552
 PT_GNU_EH_FRAME = 0x6474E550
 PT_NOTE = 4
-
-# ---- ARM64 指令判定 ----
-def is_b(w):
-    return (w & 0xFC000000) == 0x14000000
-
-def is_bl(w):
-    return (w & 0xFC000000) == 0x94000000
-
-def is_bcond(w):
-    return (w & 0xFF000010) == 0x54000000
-
-def is_cbz(w):
-    return (w & 0x7E000000) == 0x34000000
-
-def is_tbz(w):
-    return (w & 0x7E000000) == 0x36000000
-
-def is_adr(w):
-    return (w & 0x9F000000) == 0x10000000
-
-def is_adrp(w):
-    return (w & 0x9F000000) == 0x90000000
-
-def is_ldr_literal(w):
-    return (w & 0x3B000000) == 0x18000000
-
-def is_br(w):
-    return (w & 0xFFFFFC1F) == 0xD61F0000
-
-def is_blr(w):
-    return (w & 0xFFFFFC1F) == 0xD63F0000
-
-def is_pac_br(w):
-    """BRAA / BRAB / BRAAZ / BRABZ —— 带指针认证的间接跳转
-    mask 0xFFFFFC00 同时清掉 Rn[9:5] 和 Rm[4:0]"""
-    return (w & 0xFFFFFC00) in (0xD71F0800, 0xD71F0C00)
-
-def is_pac_blr(w):
-    """BLRAA / BLRAB / BLRAAZ / BLRABZ —— 带指针认证的间接调用"""
-    return (w & 0xFFFFFC00) in (0xD73F0800, 0xD73F0C00)
-
-def is_indirect_br(w):
-    """所有"目标来自寄存器"的间接跳转: BR 以及 PAC 版本"""
-    return is_br(w) or is_pac_br(w)
-
-def is_trap(w):
-    """BRK / HLT: 用户态不可返回的陷阱, 作为块终止而不是顺序执行"""
-    return (w & 0xFFE0001F) in (0xD4200000, 0xD4400000)
-
-def sx(v, bits):
-    if v & (1 << (bits - 1)):
-        v -= (1 << bits)
-    return v
-
-def branch_target(w, pc):
-    if is_b(w) or is_bl(w):
-        return pc + sx(w & 0x03FFFFFF, 26) * 4
-    if is_bcond(w) or is_cbz(w) or is_ldr_literal(w):
-        return pc + sx((w >> 5) & 0x7FFFF, 19) * 4
-    if is_tbz(w):
-        return pc + sx((w >> 5) & 0x3FFF, 14) * 4
-    if is_adr(w) or is_adrp(w):
-        imm = ((w >> 5) & 0x7FFFF) << 2 | ((w >> 29) & 0x3)
-        imm = sx(imm, 21)
-        if is_adrp(w):
-            return (pc & ~0xFFF) + (imm << 12)
-        return pc + imm
-    return None
 
 # ---- 编码 ----
 def enc_b(w, off):
@@ -174,15 +111,6 @@ def adrp_fits(target, pc):
     所以必须在编码前先判断。"""
     off = target - (pc & ~0xFFF)
     return off % 0x1000 == 0 and -(1 << 32) <= off < (1 << 32)
-
-
-def is_ret(w):
-    """RET(含 RET Xn) / RETAA / RETAB"""
-    return (w & 0xFFFFFC1F) == 0xD65F0000 or w in (0xD65F0BFF, 0xD65F0FFF)
-
-
-def is_eret(w):
-    return w in (0xD69F03E0, 0xD6BF03E0)      # ERET / DRPS
 
 
 def is_udf(w):
@@ -1253,12 +1181,20 @@ def main():
     ap.add_argument("--dry-run", action="store_true", help="只分析不写文件")
     ap.add_argument("--report-json", default=None,
                     help="输出机器可读 JSON 报告(失败原因统计 + 失败函数明细)")
+    ap.add_argument("--vmp-json", default=None,
+                    help="读取 vmp_detect.py --json 结果, 将 BR 目标作为 CFG 边参与还原")
     args = ap.parse_args()
 
     allow_br = not args.strict_br
     p = Patcher(args.so)
     p.explicit_entries = set(args.entry)
     p.allow_unsafe_entries = args.allow_unsafe_entries
+    if args.vmp_json:
+        from vmp_detect import load_br_hints
+        hints = load_br_hints(args.vmp_json)
+        p.rb.br_targets.update(hints["multi"])
+        print("[+] VMP JSON: 接入 %d 个 BR 的 CFG 目标(其中 %d 个为常量定值), 冲突 %d 个"
+              % (len(hints["multi"]), len(hints["single"]), len(hints["conflicts"])))
 
     if args.batch:
         if args.dry_run:

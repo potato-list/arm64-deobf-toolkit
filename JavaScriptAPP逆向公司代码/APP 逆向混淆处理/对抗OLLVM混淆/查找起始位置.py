@@ -34,10 +34,10 @@ logger = TeeLogger("日志.txt")
 sys.stdout = logger
 sys.stderr = logger  # 同时捕获 Miasm 的 WARNING / 异常堆栈到 日志.txt
 
-soPath = r"C:\Users\Administrator\Documents\xwechat_files\wxid_1tyoytahus1m22_2da8\msg\file\2026-11\libsgmainso-6.7.260202.patched.so"
+soPath = r"F:\so文件库合计\抖音\41.3.0\libmetasec_ml.so"
 
 start_addrs = [
-    0x174F00
+    0x1CF6FC
 ]
 
 relocs, bss_range = load_elf_info(soPath)

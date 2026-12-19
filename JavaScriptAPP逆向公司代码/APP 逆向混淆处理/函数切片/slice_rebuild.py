@@ -58,87 +58,18 @@ NO_TARGET_MN = RET_MN + ("BR", "TBL", "UDF")
 # ----------------------------------------------------------------------------
 # ELF64 解析
 # ----------------------------------------------------------------------------
-class ElfImage(object):
+_PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if _PROJECT_ROOT not in sys.path:
+    sys.path.insert(0, _PROJECT_ROOT)
+from arm64_common import Elf64                       # noqa: E402
+
+
+class ElfImage(Elf64):
+    """保留切片工具的动态段重定位范围与四元组 loads 接口。"""
     def __init__(self, path):
-        self.path = path
-        with open(path, "rb") as f:
-            self.data = f.read()
-        if self.data[:4] != b"\x7fELF" or self.data[4] != 2:
-            raise ValueError("不是 ELF64 文件: %s" % path)
-        self.loads = []      # (vaddr, off, filesz, flags)
-        self.dyn = None
-        self.bss = None
-        self._parse_phdr()
-        self._parse_dynamic()
-
-    def _parse_phdr(self):
-        d = self.data
-        e_phoff = struct.unpack_from("<Q", d, 32)[0]
-        e_phentsize, e_phnum = struct.unpack_from("<HH", d, 54)
-        for i in range(e_phnum):
-            off = e_phoff + i * e_phentsize
-            p_type, p_flags, p_offset, p_vaddr, _, p_filesz, p_memsz, _ = \
-                struct.unpack_from("<IIQQQQQQ", d, off)
-            if p_type == 1:  # PT_LOAD
-                self.loads.append((p_vaddr, p_offset, p_filesz, p_flags))
-                if p_memsz > p_filesz:
-                    self.bss = (p_vaddr + p_filesz, p_vaddr + p_memsz)
-            elif p_type == 2:  # PT_DYNAMIC
-                self.dyn = (p_offset, p_filesz)
-
-    def _parse_dynamic(self):
-        self.relocs = {}
-        if not self.dyn:
-            return
-        dyn_off, dyn_size = self.dyn
-        rela = relasz = 0
-        relaent = 24
-        pos = dyn_off
-        while pos + 16 <= dyn_off + dyn_size:
-            tag, val = struct.unpack_from("<qQ", self.data, pos)
-            pos += 16
-            if tag == 0:
-                break
-            if tag == 7:
-                rela = val
-            elif tag == 8:
-                relasz = val
-            elif tag == 9:
-                relaent = val
-        if rela and relasz:
-            off = self.v2o(rela)
-            if off is not None:
-                for i in range(relasz // relaent):
-                    r_off, r_info, r_add = struct.unpack_from("<QQq", self.data, off + i * relaent)
-                    if (r_info & 0xFFFFFFFF) == 1027:      # R_AARCH64_RELATIVE
-                        self.relocs[r_off] = r_add
-
-    def v2o(self, vaddr):
-        for seg_va, seg_off, filesz, _ in self.loads:
-            if seg_va <= vaddr < seg_va + filesz:
-                return seg_off + (vaddr - seg_va)
-        return None
-
-    def read(self, vaddr, size):
-        off = self.v2o(vaddr)
-        if off is None:
-            return None
-        return self.data[off:off + size]
-
-    def u32(self, vaddr):
-        b = self.read(vaddr, 4)
-        if b is None or len(b) < 4:
-            return None
-        return struct.unpack("<I", b)[0]
-
-    def exec_segments(self):
-        return [(va, off, filesz) for va, off, filesz, fl in self.loads if fl & EXEC]
-
-    def in_exec(self, addr):
-        for va, off, filesz in self.exec_segments():
-            if va <= addr < va + filesz:
-                return True
-        return False
+        super(ElfImage, self).__init__(path, include_section_relocs=False)
+        self.loads = [(va, off, filesz, flags)
+                      for va, off, filesz, _memsz, flags in self.segments]
 
 
 # ----------------------------------------------------------------------------
@@ -535,6 +466,8 @@ def main():
     ap.add_argument("--engine", action="store_true", help="用 funcEngine 符号执行解间接 BR")
     ap.add_argument("--engine-dir", default=None,
                     help="funcEngine.py 所在目录, 默认 ../对抗OLLVM混淆")
+    ap.add_argument("--vmp-json", default=None,
+                    help="读取 vmp_detect.py --json 结果, 把已定值/表驱动 BR 目标接入 CFG")
     args = ap.parse_args()
 
     so_path = args.so
@@ -556,14 +489,30 @@ def main():
         entries = [args.dump]
 
     br_targets = {}
+    exact_hints = set()
+    if args.vmp_json:
+        from vmp_detect import load_br_hints
+        hints = load_br_hints(args.vmp_json)
+        br_targets.update(hints["multi"])
+        exact_hints = set(hints["single"])
+        print("[+] VMP JSON: 接入 %d 个 BR 目标(其中 %d 个为常量定值), 冲突 %d 个"
+              % (len(br_targets), len(exact_hints), len(hints["conflicts"])))
+
     if args.engine:
         engine_dir = args.engine_dir or os.path.join(
             os.path.dirname(os.path.abspath(__file__)), "..", "对抗OLLVM混淆")
         engine_dir = os.path.abspath(engine_dir)
         probe = entries if entries else sorted(prologues)[:300]
         print("[*] 符号执行解间接 BR (样本入口 %d 个) ..." % len(probe))
-        br_targets = resolve_br_by_engine(so_path, probe, engine_dir)
-        print("[+] 解出 %d 处间接 BR" % len(br_targets))
+        resolved = resolve_br_by_engine(so_path, probe, engine_dir)
+        for br, targets in resolved.items():
+            if br in exact_hints:
+                # 已证明的常量目标优先于符号执行的过近似集合
+                continue
+            merged = set(br_targets.get(br, ()))
+            merged.update(targets)
+            br_targets[br] = sorted(merged)
+        print("[+] 符号执行合并后共 %d 处间接 BR 有目标" % len(br_targets))
 
     rb = Rebuilder(elf, mdis, prologues, tail_edges, called, br_targets)
     # 全量扫描只用位模式解码和统计数据, 不生成每条指令的文本;
@@ -699,5 +648,8 @@ def main():
 
 if __name__ == "__main__":
     main()
-# python slice_rebuild.py --so "C:\Users\Administrator\Documents\xwechat_files\wxid_1tyoytahus1m22_2da8\msg\file\2026-11\libsgmainso-6.7.260202.patched.so" --scan-top 20
+
+
+# python slice_rebuild.py --so "F:\so文件库合计\淘宝\10.69.10\libsgmainso-6.8.261102.so" --scan-top 20
 # python slice_rebuild.py --so libsgmainso.so --scan-top 20
+# 0x80944
